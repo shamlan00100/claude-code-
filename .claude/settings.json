@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "deny": [
+      "Bash(*main.py execute*)",
+      "Bash(*main.py close*)",
+      "Bash(*main.py kill*)",
+      "Read(**/.env)",
+      "Edit(**/.env)"
+    ]
+  }
+}

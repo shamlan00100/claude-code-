@@ -1,0 +1,48 @@
+# ── Trading agent config ────────────────────────────────────────────
+# Everything that can lose money is set here. Change limits deliberately.
+
+mode: paper            # paper | live   (live still asks you to approve every order)
+
+# Liquid symbols. Check exact names with:  python main.py markets
+watchlist:
+  crypto:      [BTC-PERP, ETH-PERP, SOL-PERP]
+  stocks:      [NVDA-PERP, TSLA-PERP, AAPL-PERP, SPY-PERP, QQQ-PERP]
+  commodities: [XAU-PERP, WTI-PERP]
+  forex:       [EUR-USD-PERP, USD-JPY-PERP]
+
+# Quiver alt-data — tickers it scans for congress / insider / contract / WSB signals
+quiver:
+  lookback_days: 14
+  stock_universe: [NVDA, TSLA, AAPL, MSFT, AMZN, META, GOOGL, AMD, PLTR, SPY, QQQ]
+
+strategy:
+  timeframe: 15m          # candle interval for intraday signals
+  candles: 200
+  ema_fast: 9
+  ema_slow: 21
+  rsi_len: 14
+  atr_len: 14
+  stop_atr: 1.5           # stop distance = 1.5 x ATR
+  target_rr: 2.0          # take profit = 2 x stop distance
+  min_score: 3            # minimum confluence score (out of 5) to propose a trade
+
+risk:
+  account_risk_pct: 0.5   # max % of equity lost if a stop is hit
+  max_leverage: 3         # hard cap, even though Liquid allows far more
+  max_open_positions: 3
+  max_position_pct: 25    # max margin per trade as % of equity (notional cap = this x max_leverage)
+  daily_loss_limit_pct: 2 # agent refuses new trades after this daily drawdown
+  require_stop_loss: true
+
+analyst:                  # Claude reviews each brief (needs ANTHROPIC_API_KEY in .env)
+  enabled: true
+  model: claude-opus-5-5
+  effort: high            # low | medium | high | xhigh | max — higher = deeper, slower, pricier
+  web_search: true        # check today's news / macro calendar for the watchlist
+  max_searches: 6
+
+sessions:                 # Bahrain time (UTC+3)
+  - name: midday
+    time: "13:00"
+  - name: us_open_and_close
+    time: "17:00"
