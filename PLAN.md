@@ -138,12 +138,22 @@ Each milestone ends with a working, demoable app. Don't start the next until the
   - Deadlines are entered in Bahrain time (UTC+3, no daylight saving) and stored in UTC.
   - The public event page (`/e/:org/:event`) shows the event and its floor plan without signing in; "Apply" leads to vendor sign-in and back.
 
-### M5 — Vendor onboarding
+### M5 — Vendor onboarding ✅ (timing with a real person pending)
 - Profile: business name, category, description, Instagram, photos, CR.
 - **Logo upload:** PNG/SVG with transparent background preferred. A JPG gets automatic background removal, with the note: *"Auto-cut may not be perfect. Upload a transparent PNG for best results."* Store the original and the cut-out.
 - Brand colours (optional, up to 3).
 - Documents with expiry dates.
 - **Done when:** a vendor can sign up from a WhatsApp link on a phone in under 3 minutes.
+- **Status (2026-12-13):** done. 79 app tests and 404 database tests pass; screenshots in `docs/screens/m5/`. The whole path (event link → Apply → phone code → 3 steps → back on the event) runs at 390px with no overflow, no console errors and no tap target under 44px. Only two fields are required, so it should fit well inside 3 minutes; a timed run by a real person on a phone is still to do.
+- **Decisions:**
+  - Sign-up lives at `/v/welcome?next=…`: 1. business (name and category required; contact name, Instagram, description optional), 2. logo and colours (skippable), 3. documents (skippable). Every vendor screen sends a vendor without a finished profile there and brings them back to the page they came from (same-site paths only).
+  - One vendor profile per user (`vendors_one_per_user`). Instagram is stored as a bare lowercase handle (links and @ are stripped); colours as lowercase `#rrggbb`, up to 3.
+  - Logo: the original file is always kept. SVGs and PNGs that already have transparency are used as they are; anything else gets its background removed in the browser (flood fill from the edges using the border colour, soft edge, trimmed), marked `logo_cutout_auto` so the app shows the auto-cut note. Shapes enclosed by the mark keep their colour. Suggested brand colours come from the logo. No AI and no outside service is involved.
+  - Photos (up to 6) are shrunk to 1600 px JPEGs on the phone before upload.
+  - Files live in the private `vendor-files` bucket under `<vendor_id>/logo|photos|docs/…`, shown through short-lived signed links. The vendor manages them; owners and managers of organizations the vendor applied to can read them.
+  - Vendors cannot set their own rating or mark their own documents verified (triggers). `verify_vendor_document` is for owners and managers of an organization the vendor applied to; a new file, type or expiry date clears the check.
+  - Document status: valid, expires within 30 days, expired, or no expiry (Bahrain dates).
+  - Link previews in WhatsApp still show the generic app title; per-event previews need server-rendered meta tags (later, with hosting).
 
 ### M6 — Vendor booking
 - Event page → floor plan → booth panel → rank up to 3 → add-ons → form questions → submit.

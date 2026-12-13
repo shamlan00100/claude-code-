@@ -760,5 +760,166 @@
     "by": "By {{org}}",
     "deadline": "Applications close {{date}}",
     "poweredBy": "Booking by {{brand}}"
+  },
+  "categories": {
+    "Food": "Food",
+    "Coffee": "Coffee",
+    "Sweets": "Sweets",
+    "Fashion": "Fashion",
+    "Jewelry": "Jewellery",
+    "Accessories": "Accessories",
+    "Beauty": "Beauty",
+    "Perfume": "Perfume",
+    "Home": "Home and living",
+    "Crafts": "Crafts",
+    "Kids": "Kids and toys",
+    "Books": "Books",
+    "Spices": "Spices",
+    "Art": "Art",
+    "Wellness": "Wellness",
+    "Electronics": "Electronics",
+    "Other": "Other"
+  },
+  "onboarding": {
+    "stepOf": "Step {{n}} of {{total}}",
+    "progress": "Sign-up progress",
+    "done": "done",
+    "current": "current step",
+    "steps": {
+      "business": "Your business",
+      "brand": "Logo and colours",
+      "documents": "Documents"
+    },
+    "business": {
+      "title": "Tell organizers who you are",
+      "body": "Two fields are required. Everything else can wait.",
+      "name": "Business name",
+      "category": "What do you sell?",
+      "categoryHint": "Organizers use this to place similar brands apart.",
+      "categoryPick": "Choose a category",
+      "contact": "Your name (optional)",
+      "contactHint": "So organizers know who to ask for.",
+      "instagram": "Instagram (optional)",
+      "instagramHint": "Your handle or profile link.",
+      "description": "Short description (optional)",
+      "descriptionHint": "{{n}} characters left.",
+      "cr": "CR number (optional)",
+      "crHint": "Your commercial registration number.",
+      "errors": {
+        "businessName": {
+          "required": "Add your business name.",
+          "tooLong": "Keep the name under 80 characters."
+        },
+        "category": {
+          "required": "Choose the closest category."
+        },
+        "instagram": {
+          "invalid": "Use letters, numbers, dots or underscores, like @yourbrand."
+        },
+        "description": {
+          "tooLong": "Keep the description under 600 characters."
+        }
+      }
+    },
+    "brand": {
+      "title": "Your logo and colours",
+      "body": "Used on your booth's fascia and in the 3D designer. You can skip this and add it later."
+    },
+    "documents": {
+      "title": "Your documents",
+      "body": "Add your CR, licences and permits once, with their expiry dates. Organizers see them with your requests."
+    },
+    "logo": {
+      "title": "Logo",
+      "hint": "A transparent PNG or an SVG works best.",
+      "types": "PNG, SVG, JPG or WebP, up to 10 MB.",
+      "upload": "Upload logo",
+      "replace": "Replace logo",
+      "remove": "Remove logo",
+      "working": "Preparing your logo",
+      "autoNote": "We removed the background for you. Auto-cut may not be perfect. Upload a transparent PNG for best results.",
+      "wrongType": "This file type can't be used for a logo. Try a PNG, SVG, JPG or WebP.",
+      "failed": "We couldn't read that image. Try another file, ideally a transparent PNG.",
+      "onLight": "{{name}} logo on a light fascia",
+      "onColour": "{{name}} logo on your brand colour",
+      "previewCaption": "How your logo sits on a light fascia and on your first brand colour."
+    },
+    "colours": {
+      "title": "Brand colours",
+      "empty": "No colours yet.",
+      "label": "Colour {{n}}",
+      "pick": "Pick colour {{n}}",
+      "remove": "Remove colour {{n}}",
+      "invalid": "Use a hex colour like #1F3A2E.",
+      "fromLogo": "From your logo:",
+      "add": "Add this colour",
+      "addOwn": "Add a colour",
+      "hint": "Up to {{n}}. They tint accents in your booth."
+    },
+    "photos": {
+      "empty": "No photos yet.",
+      "add": "Add photos ({{n}} left)",
+      "remove": "Remove photo {{n}}",
+      "alt": "Product photo {{n}}",
+      "notLoaded": "Photo not loaded"
+    },
+    "docs": {
+      "empty": "No documents yet.",
+      "add": "Add a document",
+      "type": "Document",
+      "other": "Other document",
+      "otherName": "Document name",
+      "otherMissing": "Name the document.",
+      "fileLabel": "File",
+      "newFile": "New file (optional)",
+      "fileHint": "PDF or a photo, up to 10 MB.",
+      "fileError": {
+        "required": "Choose a file to upload.",
+        "type": "Upload a PDF, JPG, PNG or WebP.",
+        "size": "This file is over {{mb}} MB. Try a smaller copy."
+      },
+      "expires": "Expiry date (optional)",
+      "expiresHint": "Leave empty if it doesn't expire.",
+      "save": "Save document",
+      "saveChanges": "Save changes",
+      "cancel": "Cancel",
+      "update": "Update",
+      "remove": "Remove {{name}}",
+      "file": "File",
+      "verified": "Checked by an organizer",
+      "recheck": "Changing the file or expiry date asks organizers to check it again.",
+      "missing": "This event asks for: {{list}}.",
+      "status": {
+        "valid": "Valid until {{date}}",
+        "expiring": "Expires {{date}}",
+        "expired": "Expired {{date}}",
+        "noExpiry": "No expiry"
+      }
+    },
+    "skip": "Skip for now",
+    "finish": "Finish",
+    "later": "You can change all of this later from your profile.",
+    "saving": "Saving",
+    "retry": "Try again",
+    "errors": {
+      "save": "We couldn't save that. Check your connection and try again.",
+      "load": "We couldn't load your profile. Check your connection and try again.",
+      "tooBig": "This file is over {{mb}} MB. Try a smaller copy."
+    }
+  },
+  "profile": {
+    "title": "Your profile",
+    "subtitle": "What organizers see when you request a booth.",
+    "complete": "Profile complete",
+    "save": "Save changes",
+    "saved": "Saved.",
+    "sections": {
+      "business": "Business details",
+      "photos": "Photos",
+      "documents": "Documents"
+    },
+    "logoHint": "The original file is kept; the cut-out goes on your fascia.",
+    "photosHint": "Up to 6 photos of your products or a past booth.",
+    "documentsHint": "Keep expiry dates up to date; organizers are reminded when one runs out."
   }
 }

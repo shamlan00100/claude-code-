@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 import { routes } from '@/app/router'
+import { WithVendor } from '@/test/vendor'
 import { AuthProvider } from './AuthProvider'
 import type { AppSession, AuthAdapter, Destination, Role } from './types'
 
@@ -35,7 +36,9 @@ function renderAt(path: string, adapter: AuthAdapter) {
   const router = createMemoryRouter(routes, { initialEntries: [path] })
   render(
     <AuthProvider adapter={adapter}>
-      <RouterProvider router={router} />
+      <WithVendor>
+        <RouterProvider router={router} />
+      </WithVendor>
     </AuthProvider>,
   )
   return router

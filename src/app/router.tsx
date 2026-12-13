@@ -1,4 +1,4 @@
-import { createBrowserRouter, createMemoryRouter, Navigate, type RouteObject } from 'react-router-dom'
+import { createBrowserRouter, createMemoryRouter, Navigate, Outlet, type RouteObject } from 'react-router-dom'
 import { IS_PREVIEW } from '@/features/auth/adapters'
 import { LandingPage } from './LandingPage'
 import { DesignPage } from './DesignPage'
@@ -7,7 +7,10 @@ import { RequireAuth } from '@/features/auth/RequireAuth'
 import { OrgShell } from '@/features/org/OrgShell'
 import { VendorShell } from '@/features/vendor/VendorShell'
 import { OrgAwardDeskPage, OrgFloorPlansPage, OrgInvoicesPage, OrgSettingsPage } from '@/features/org/pages'
-import { VendorInvoicesPage, VendorProfilePage, VendorRequestsPage } from '@/features/vendor/pages'
+import { VendorInvoicesPage, VendorRequestsPage } from '@/features/vendor/pages'
+import { RequireVendorProfile, VendorProfileProvider } from '@/features/onboarding/hooks'
+import { OnboardingPage } from '@/features/onboarding/OnboardingPage'
+import { VendorProfilePage } from '@/features/onboarding/ProfilePage'
 import { NewEventPage } from '@/features/event-setup/NewEventPage'
 import { PublicEventPage } from '@/features/event-setup/PublicEventPage'
 import { SetupWizardPage } from '@/features/event-setup/SetupWizard'
@@ -42,15 +45,27 @@ export const routes: RouteObject[] = [
     path: '/v',
     element: (
       <RequireAuth area="v">
-        <VendorShell />
+        <VendorProfileProvider>
+          <Outlet />
+        </VendorProfileProvider>
       </RequireAuth>
     ),
     children: [
-      { index: true, element: <VendorEventsPage /> },
-      { path: 'events/:org/:event', element: <VendorEventPlanPage /> },
-      { path: 'requests', element: <VendorRequestsPage /> },
-      { path: 'invoices', element: <VendorInvoicesPage /> },
-      { path: 'profile', element: <VendorProfilePage /> },
+      { path: 'welcome', element: <OnboardingPage /> },
+      {
+        element: (
+          <RequireVendorProfile>
+            <VendorShell />
+          </RequireVendorProfile>
+        ),
+        children: [
+          { index: true, element: <VendorEventsPage /> },
+          { path: 'events/:org/:event', element: <VendorEventPlanPage /> },
+          { path: 'requests', element: <VendorRequestsPage /> },
+          { path: 'invoices', element: <VendorInvoicesPage /> },
+          { path: 'profile', element: <VendorProfilePage /> },
+        ],
+      },
     ],
   },
   { path: '*', element: <Navigate to="/" replace /> },

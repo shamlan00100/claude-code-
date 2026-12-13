@@ -9,7 +9,3 @@ export function VendorInvoicesPage() {
   const { t } = useTranslation()
   return <Placeholder area="vendor" title={t('vendor.nav.invoices')} milestone="M8" />
 }
-export function VendorProfilePage() {
-  const { t } = useTranslation()
-  return <Placeholder area="vendor" title={t('vendor.nav.profile')} milestone="M5" />
-}
