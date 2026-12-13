@@ -1,4 +1,4 @@
-# Lamah Booths — Build Plan
+# Booths (working name) — Build Plan
 
 Booking software for mall pop-up and bazaar organizers. Organizers draw their space once; vendors pick, pay for and design their booth from a link.
 
@@ -89,10 +89,23 @@ Each milestone ends with a working, demoable app. Don't start the next until the
   - A static preview (`npm run build:preview`) is published as a private Claude artifact; it uses the in-memory sign-in (code 123456).
 - **Carried into M2:** generate Supabase TypeScript types from the schema (the Supabase CLI generator needs Docker images that are blocked here; write a small generator from the Postgres catalog, or run it once a hosted project exists).
 
-### M2 — Floor plan viewer (read-only)
+### M2 — Floor plan viewer (read-only) ✅
 - SVG plan from `booths` + `landmarks`: walls, entrance, stage, food court; booth front edge; status colours; filters; zoom; flow and footfall layers.
 - Booth detail panel: tier, price, facing, footfall, distances, neighbours, clash warning.
+- **Added (2026-12-13):** plans from a rough brief. Organizers often know only "about 1000 sqm, food at the back, fashion on one side, accessories on the other, info desk front and centre". A plan can now start from that and be refined later.
 - **Done when:** the seeded event looks and behaves like the prototype, in the new design.
+- **Status (2026-12-13):** done. Vendors open `/v/events/<org>/<event>`, organizers `/org/events/<id>/plan`. Both seeded events render at 390px and 1440px with no page overflow and no console errors; booths are 44px tap targets on phones (the plan starts zoomed in and scrolls inside its card). 38 unit tests, 345 database tests. Screenshots in `docs/screens/m2/`.
+- **Decisions:**
+  - **Zones** (`zones` table): named areas of a plan (Food, Fashion …) with a purpose (vendors, food, reserved), the vendor categories they are meant for, and the placement hint they came from. Booths have a `zone_id`. Floor plans gained `area_sqm`, `is_approximate` and `brief` (the inputs the layout was generated from).
+  - **Layout generator** (`src/features/floor-plan/layout/engine.ts`): room size from area (1000 sqm square → 31.5 × 31.5 m), a 3 × 3 placement grid (back/middle/front × left/centre/right), an entrance plaza at the front, 3 m aisles and a perimeter walkway. Zones fill with rows or back-to-back islands, turned to columns when that fits more; food zones get a kitchen row against the wall and seating in front; space nobody asked for becomes "General". Sections are lettered back to front, left to right. Booths on landmarks are dropped. The same file derives corner, neighbours, distances, footfall and a suggested tier; M3's `derive_booth_attributes` should reuse these rules.
+  - The generator is pure, dependency-free TypeScript that the seed script imports directly (Node type stripping), so the demo data and the app use one implementation.
+  - Seed adds **Lamah Spring Bazaar**, generated from the 1000 sqm brief (32 booths, 4 awarded), with vendor names hidden on the public map.
+  - **Map read model:** vendors can't read other vendors' applications or awards, so two functions expose only aggregates: `booth_demand(event)` (open request count per booth) and `booth_occupants(event)` (category always, business name only when the organizer shows names, or to members).
+  - Prime = the most expensive tier, best price = the cheapest. Clash warning = a neighbour already awarded to a vendor in the viewer's category. Passers-by is an estimate from expected visitors × footfall band, labelled as such.
+  - Visitor flow is a route search on a 0.5 m grid from the entrance to the stage, food court, info desk and lounge, preferring long straight runs.
+  - Data access goes through a `PlanSource` with two implementations: Supabase (RLS + the two functions) and a demo snapshot written by `scripts/gen-seed.mjs` (`src/features/floor-plan/data/demo-plans.json`), used by the preview and by dev without a backend.
+  - Supabase TypeScript types are generated from the local database by `scripts/gen-types.mjs` (`npm run db:types`).
+  - The product is not called "Lamah". Working name "Booths", one string in `en.json`; "Lamah Events" is only a sample organizer.
 
 ### M3 — Floor plan editor (organizer)
 - Upload venue plan (image/PDF), set scale by two points + real distance.
@@ -194,7 +207,7 @@ Short version for buttons and downloads: *"Concept image for reference only. Not
 
 - [x] Repo setup: **Option B (standalone)**, decided 2026-12-13
 - [ ] Payment gateway for BenefitPay + cards with payment links
-- [ ] Product name / brand separate from The Lamah?
+- [ ] Product name: **not "Lamah"** (decided 2026-12-13). Working name "Booths" until chosen; the name is one string (`brand.name` in `src/i18n/locales/en.json`). "Lamah Events" stays only as a sample organizer in the demo data.
 - [ ] Arabic at launch or in phase 2
 - [ ] Paid render pack prices
 - [ ] Who owns the vendor pool (per organizer vs shared network). M1's access rules work for either.

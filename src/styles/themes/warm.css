@@ -1,5 +1,5 @@
 /*
- * Theme: "Lamah" — refined, warm, high-end (PLAN.md §2).
+ * Theme: "Warm" — refined, warm, high-end (PLAN.md §2).
  *
  * A theme is ONE file that sets every --ds-* variable below. Components never
  * see these values: they use the semantic Tailwind tokens defined in
@@ -11,7 +11,7 @@
 @import '@fontsource/cormorant-garamond/600.css';
 
 :root,
-[data-theme='lamah'] {
+[data-theme='warm'] {
   /* Palette (reference only — map it to roles below) */
   --palette-ivory: #f7f3ec;
   --palette-stone: #e9e2d6;

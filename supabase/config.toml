@@ -1,5 +1,5 @@
 # Local Supabase stack for `npx supabase start` (Option B: standalone repo).
-project_id = "lamah-booths"
+project_id = "booths"
 
 [api]
 port = 54321
@@ -27,7 +27,7 @@ otp_expiry = 600
 [auth.sms]
 enable_signup = true
 enable_confirmations = true
-template = "Your Lamah Booths code is {{ .Code }}"
+template = "Your Booths code is {{ .Code }}"
 max_frequency = "30s"
 
 # Fixed codes for local testing; no SMS is sent for these numbers.

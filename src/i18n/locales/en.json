@@ -1,6 +1,6 @@
 {
   "brand": {
-    "name": "Lamah Booths",
+    "name": "Booths",
     "tagline": "Draw the hall once. Vendors pick, pay for and design their booth from a link."
   },
   "common": {
@@ -63,7 +63,9 @@
       "title": "Events",
       "emptyTitle": "No events yet",
       "emptyBody": "Create your first event to draw its floor plan and open applications.",
-      "create": "Create event"
+      "create": "Create event",
+      "planLink": "Open floor plan",
+      "subtitle": "Your organization's events and their floor plans."
     },
     "placeholder": "This area is part of a later milestone."
   },
@@ -77,7 +79,9 @@
     "events": {
       "title": "Events",
       "emptyTitle": "No events open to you yet",
-      "emptyBody": "Open the link an organizer sent you, or check back when applications open."
+      "emptyBody": "Open the link an organizer sent you, or check back when applications open.",
+      "subtitle": "Open markets. Look around the floor plan before you request a booth.",
+      "viewPlan": "View floor plan"
     },
     "placeholder": "This area is part of a later milestone."
   },
@@ -90,7 +94,7 @@
     "intro": "Every screen is built from these tokens and components. Switch the theme to see the whole app re-skin from one file.",
     "themeLabel": "Theme",
     "themes": {
-      "lamah": "Lamah (default)",
+      "warm": "Warm (default)",
       "neutral": "Neutral (sample)"
     },
     "colours": "Colour roles",
@@ -138,5 +142,135 @@
     "emptyTitle": "No requests yet",
     "emptyBody": "Pick up to three booths on the floor plan to send your first request.",
     "openGuide": "Style guide"
+  },
+  "plan": {
+    "back": "All events",
+    "loadFailed": "We couldn't load this floor plan. Check your connection and try again.",
+    "retry": "Try again",
+    "notFound": "This event isn't open, or the link is wrong.",
+    "dates": "{{start}} – {{end}}",
+    "boothsOpen": "{{open}} of {{count}} booths open",
+    "approximate": "Approximate plan",
+    "approximateHint": "Drawn from a rough brief of about {{area}} sqm. Sizes and positions may change once the venue is measured.",
+    "size": "{{width}} × {{depth}} m",
+    "filtersLabel": "Filter booths",
+    "filters": {
+      "all": "All",
+      "open": "Open",
+      "prime": "Prime",
+      "corner": "Corner",
+      "budget": "Best price"
+    },
+    "zonesLabel": "Area",
+    "allZones": "All areas",
+    "layersLabel": "Layers",
+    "flow": "Flow",
+    "footfall": "Footfall",
+    "zoomOut": "Zoom out",
+    "zoomIn": "Zoom in",
+    "zoomFit": "Fit to screen",
+    "mapLabel": "Floor plan of {{name}}",
+    "boothAria": "Booth {{label}}, {{state}}",
+    "stateOpen": "open, {{price}}",
+    "stateTaken": "taken",
+    "stateTakenBy": "taken by {{name}}",
+    "stateHeld": "on hold",
+    "legend": {
+      "title": "Legend",
+      "standard": "Open",
+      "prime": "Prime",
+      "selected": "Selected",
+      "taken": "Taken",
+      "front": "Booth front",
+      "zone": "Area",
+      "footfallLow": "Fewer visitors",
+      "footfallHigh": "More visitors"
+    },
+    "landmarks": {
+      "entrance": "Entrance",
+      "exit": "Exit",
+      "stage": "Stage",
+      "food_court": "Food court",
+      "restroom": "Restrooms",
+      "prayer_room": "Prayer room",
+      "info_desk": "Info",
+      "atm": "ATM",
+      "first_aid": "First aid",
+      "power_point": "Power",
+      "lounge": "Lounge",
+      "aisle_label": "",
+      "other": ""
+    },
+    "zonePurpose": {
+      "vendors": "Vendors",
+      "food": "Food",
+      "reserved": "Reserved"
+    },
+    "intro": {
+      "title": "Choose where you stand",
+      "flow": "Turn on Flow and Footfall to see how visitors move from the entrance to the stage and food.",
+      "pick": "Select a booth to see its price, neighbours, distances and expected passers-by.",
+      "award": "The organizer reviews requests and awards one booth. Your deposit invoice follows."
+    },
+    "panel": {
+      "close": "Close booth details",
+      "tierBooth": "{{tier}} booth",
+      "booth": "Booth",
+      "tags": {
+        "corner": "Corner",
+        "prime": "Prime",
+        "entrance": "Faces the entrance",
+        "food": "Food-ready"
+      },
+      "status": {
+        "open": "Open",
+        "held": "On hold",
+        "awarded": "Taken",
+        "blocked": "Not available"
+      },
+      "takenBy": "Taken by {{name}}",
+      "takenCategory": "Taken · {{category}}",
+      "price": "Booth price",
+      "vat": "VAT {{rate}}%",
+      "total": "Total",
+      "footfall": "Footfall",
+      "footfallLevel": {
+        "low": "Low",
+        "medium": "Medium",
+        "high": "High"
+      },
+      "passers": "About {{people}} passers-by a day (estimate)",
+      "faces": "Faces",
+      "facing": {
+        "entrance": "The entrance",
+        "back": "The back of the hall",
+        "east": "East aisle",
+        "west": "West aisle"
+      },
+      "sizeType": "{{width}} × {{depth}} m",
+      "includes": "Includes",
+      "distances": "Walking distance",
+      "distance": "{{metres}} m",
+      "distanceTo": {
+        "entrance": "Entrance",
+        "stage": "Stage",
+        "food_court": "Food court",
+        "info_desk": "Info desk",
+        "lounge": "Lounge"
+      },
+      "neighbours": "Neighbours",
+      "noNeighbours": "Free-standing: no booths beside it.",
+      "neighbourOpen": "Open",
+      "neighbourTaken": "Taken",
+      "clash": "Same category as you",
+      "clashWarning": "A neighbour sells {{category}}, like you. The organizer may still award it, but you'll compete for the same visitors.",
+      "demand_zero": "No other requests yet",
+      "demand_one": "1 other vendor asked for it",
+      "demand_other": "{{count}} other vendors asked for it",
+      "requests_zero": "No open requests",
+      "requests_one": "1 open request",
+      "requests_other": "{{count}} open requests",
+      "readOnly": "Booking requests open in a later release. For now, explore the plan."
+    }
   }
 }

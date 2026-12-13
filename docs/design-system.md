@@ -7,14 +7,14 @@ each role looks like. A new brand or design system is a new theme file — no co
 ```
 src/styles/
   tokens.css          roles → Tailwind utilities (rarely changes)
-  themes/lamah.css    the current look: palette, fonts, radii, shadow, motion
+  themes/warm.css    the current look: palette, fonts, radii, shadow, motion
   themes/neutral.css  a plain sample that proves the swap works
   index.css           imports Tailwind, tokens and themes
 ```
 
 ## Adopt a new design system
 
-1. Copy `src/styles/themes/lamah.css` to `src/styles/themes/<name>.css`.
+1. Copy `src/styles/themes/warm.css` to `src/styles/themes/<name>.css`.
 2. Change the values: palette, the role mapping (`--ds-*`), fonts (add the `@fontsource` import
    or `@font-face` at the top), radii, shadow, easing.
 3. Make it the default: in `src/styles/index.css` import it first, and use `:root, [data-theme='<name>']`

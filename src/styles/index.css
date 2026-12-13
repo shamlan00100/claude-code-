@@ -1,7 +1,7 @@
 @import 'tailwindcss';
 @import './tokens.css';
 /* Themes: the first one is the default (:root). Add or replace files here. */
-@import './themes/lamah.css';
+@import './themes/warm.css';
 @import './themes/neutral.css';
 
 @layer base {

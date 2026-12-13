@@ -1,8 +1,8 @@
 /** Available themes — one CSS file each in src/styles/themes. The first is the default. */
-export const THEMES = ['lamah', 'neutral'] as const
+export const THEMES = ['warm', 'neutral'] as const
 export type ThemeName = (typeof THEMES)[number]
 
-const KEY = 'lamah.theme'
+const KEY = 'booths.theme'
 
 export function getTheme(): ThemeName {
   let saved: string | null = null

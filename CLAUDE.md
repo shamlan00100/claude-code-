@@ -1,4 +1,4 @@
-# CLAUDE.md — Lamah Booths
+# CLAUDE.md — Booths (working name)
 
 Read `PLAN.md` first. Work milestone by milestone (M0 → M11); finish the acceptance check of one before starting the next. At the start of each milestone, write a short plan in the PR/commit description and list what you'll change.
 
@@ -19,7 +19,7 @@ Vite + React + TypeScript + Tailwind v4 + shadcn/ui · Supabase (standalone repo
 - Every render and download shows the reference-only disclaimer from PLAN.md §5.
 
 ## Design rules
-- Components use semantic tokens only (`bg-surface`, `text-fg-muted`, `border-line`, `bg-primary`…). Colours, fonts and radii live in one theme file (`src/styles/themes/`); see `docs/design-system.md`. No raw hex or palette names in components (lint enforces it). The PLAN.md §2 palette is the current theme, `lamah`.
+- Components use semantic tokens only (`bg-surface`, `text-fg-muted`, `border-line`, `bg-primary`…). Colours, fonts and radii live in one theme file (`src/styles/themes/`); see `docs/design-system.md`. No raw hex or palette names in components (lint enforces it). The PLAN.md §2 palette is the current theme, `warm`.
 - Headings in Cormorant Garamond, UI in Inter, numbers `tabular-nums`.
 - Mobile-first: every vendor screen must work at 390px. Touch targets ≥ 44px.
 - Arabic-ready: logical CSS properties only (`ms-`, `me-`, `ps-`, `pe-`, `start`, `end`); all strings through i18n.
@@ -38,10 +38,10 @@ Vite + React + TypeScript + Tailwind v4 + shadcn/ui · Supabase (standalone repo
 - Data access through typed hooks per feature; generated Supabase types.
 - Schema changes are new files in `supabase/migrations/`; every new table gets a rule in `tests/db/rls-matrix.test.ts` (the test fails otherwise). Seed changes go in `scripts/gen-seed.mjs`, never in `seed.sql` by hand.
 - Dates stored UTC, shown in Asia/Bahrain.
-- Seed data = the "Lamah Winter Market" sample from the prototype; keep it working as the demo.
+- Seed data = the "Lamah Winter Market" sample from the prototype ("Lamah Events" is a sample organizer, not the product name); keep it working as the demo.
 
 ## Before marking a milestone done
 - Typecheck and lint clean; `npm test` and `npm run test:db` pass (RLS tests included).
-- Rebuild and republish the preview (`npm run build:preview`, artifact "Lamah Booths — app preview").
+- Rebuild and republish the preview (`npm run build:preview`, artifact "Booths — app preview").
 - Check the vendor screens at 390px and the organizer screens at 1440px.
 - Update PLAN.md: tick the milestone, note any decision made.

@@ -5,6 +5,7 @@
 import { writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
+import { generateLayout } from '../src/features/floor-plan/layout/engine.ts'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -14,7 +15,7 @@ const KIND = {
   user: '10000000', org: '20000000', venue: '21000000', event: '22000000', plan: '23000000', section: '24000000',
   booth: '25000000', tier: '26000000', type: '27000000', addon: '28000000', cat: '29000000', landmark: '2a000000',
   vendor: '30000000', doc: '31000000', app: '40000000', choice: '41000000', award: '42000000', invoice: '50000000',
-  line: '51000000', payment: '52000000', design: '60000000', render: '61000000', notif: '70000000',
+  line: '51000000', payment: '52000000', design: '60000000', render: '61000000', notif: '70000000', zone: '2b000000',
 }
 const counters = {}
 const id = (kind) => {
@@ -34,8 +35,10 @@ const q = (v) => {
   return `'${String(v).replace(/'/g, "''")}'`
 }
 const sql = []
+const rowsOf = {} // every inserted row by table, for the demo snapshot
 const insert = (table, rows) => {
   if (!rows.length) return
+  ;(rowsOf[table] ??= []).push(...rows)
   const cols = [...new Set(rows.flatMap((r) => Object.keys(r)))]
   sql.push(
     `insert into ${table} (${cols.join(', ')}) values\n` +
@@ -187,13 +190,17 @@ for (const [r, row] of Object.entries(ROWS)) {
   }
 }
 // neighbour_ids is uuid[]; emit as text[] then cast.
-sql.push(
-  `insert into public.booths (${Object.keys(boothRows[0]).join(', ')}) values\n` +
-    boothRows
-      .map((b) => `  (${Object.entries(b).map(([k, v]) => (k === 'neighbour_ids' ? `${q(v)}::uuid[]` : q(v))).join(', ')})`)
-      .join(',\n') +
-    ';\n',
-)
+const insertBooths = (rows) => {
+  ;(rowsOf['public.booths'] ??= []).push(...rows)
+  sql.push(
+    `insert into public.booths (${Object.keys(rows[0]).join(', ')}) values\n` +
+      rows
+        .map((b) => `  (${Object.entries(b).map(([k, v]) => (k === 'neighbour_ids' ? `${q(v)}::uuid[]` : q(v))).join(', ')})`)
+        .join(',\n') +
+      ';\n',
+  )
+}
+insertBooths(boothRows)
 
 const ADDONS = [
   ['power', 'Extra power', 15000, 20],
@@ -214,6 +221,108 @@ insert(
   'public.event_categories',
   Object.entries(CATS).map(([category, cap]) => ({
     id: id('cat'), organization_id: LAMAH, event_id: EVENT, category, cap, clash_rule: category === 'Sponsor' ? 'allow' : 'warn',
+  })),
+)
+
+
+// ───────── Lamah Spring Bazaar: a plan generated from a rough brief ─────────
+// The organizer only knew "about 1000 sqm, food at the back, fashion on one side,
+// accessories on the other, info desk front and centre". The layout engine did the rest.
+const BRIEF = {
+  room: { areaSqm: 1000, shape: 'square' },
+  booth: { width: 3, depth: 3 },
+  aisle: 3,
+  zones: [
+    { name: 'Food', placement: 'back', purpose: 'food', categories: ['Food', 'Coffee', 'Sweets'] },
+    { name: 'Fashion', placement: 'left', categories: ['Fashion'] },
+    { name: 'Accessories', placement: 'right', categories: ['Jewelry', 'Perfume', 'Beauty'] },
+  ],
+  landmarks: [{ kind: 'info_desk', label: 'Info', placement: 'front-centre' }],
+}
+const LAYOUT = generateLayout(BRIEF)
+const S_VENUE = id('venue'), S_EVENT = id('event'), S_PLAN = id('plan')
+ids.events.spring = S_EVENT
+insert('public.venues', [
+  {
+    id: S_VENUE, organization_id: LAMAH, name: 'Seef Atrium', address: 'Seef, Bahrain',
+    outline: J([[0, 0], [LAYOUT.width, 0], [LAYOUT.width, LAYOUT.depth], [0, LAYOUT.depth]]), scale_px_per_m: 20,
+  },
+])
+insert('public.events', [
+  {
+    id: S_EVENT, organization_id: LAMAH, venue_id: S_VENUE, name: 'Lamah Spring Bazaar', slug: 'spring-bazaar-2027',
+    description: 'A weekend of fashion, accessories and street food in the Seef Atrium.',
+    starts_on: '2027-03-04', ends_on: '2027-03-06', daily_hours: { open: '10:00', close: '22:00' },
+    expected_visitors_per_day: 2500, status: 'open', booking_mode: 'curated',
+    application_deadline: '2027-02-10T20:59:59Z', award_date: '2027-02-12T06:00:00Z',
+    deposit_pct: 30, deposit_window_hours: 48, balance_due_at: '2027-02-25T20:59:59Z',
+    vat_enabled: true, vat_rate_bp: 1000, refund_policy: 'Deposits are refundable until 20 Feb 2027.',
+    max_choices: 3, max_booths_per_vendor: 1, show_vendor_names: false, published_at: '2026-12-10T06:00:00Z',
+  },
+])
+insert('public.floor_plans', [
+  {
+    id: S_PLAN, organization_id: LAMAH, venue_id: S_VENUE, event_id: S_EVENT, width_m: LAYOUT.width, depth_m: LAYOUT.depth,
+    area_sqm: BRIEF.room.areaSqm, is_approximate: LAYOUT.approximate, brief: BRIEF,
+  },
+])
+const zoneIds = {}
+insert(
+  'public.zones',
+  LAYOUT.zones.map((z, i) => {
+    zoneIds[z.key] = id('zone')
+    return {
+      id: zoneIds[z.key], organization_id: LAMAH, floor_plan_id: S_PLAN, name: z.name, purpose: z.purpose,
+      categories: z.categories, placement: z.placement, x: z.x, y: z.y, width: z.width, depth: z.depth,
+      colour_key: z.purpose === 'food' ? 'accent' : 'accent-2', sort: i,
+    }
+  }),
+)
+const springSections = {}
+insert(
+  'public.sections',
+  LAYOUT.zones.filter((z) => z.letter).map((z) => {
+    springSections[z.letter] = id('section')
+    return { id: springSections[z.letter], organization_id: LAMAH, floor_plan_id: S_PLAN, letter: z.letter, name: z.name, colour_key: 'accent-2' }
+  }),
+)
+insert(
+  'public.landmarks',
+  LAYOUT.landmarks.map((l) => ({
+    id: id('landmark'), organization_id: LAMAH, floor_plan_id: S_PLAN, kind: l.kind, label: l.label,
+    x: l.x, y: l.y, width: l.width, depth: l.depth,
+  })),
+)
+const S_TIERS = { standard: id('tier'), corner: id('tier'), prime: id('tier') }
+const S_PRICE = { standard: 90000, corner: 120000, prime: 160000 }
+const S_TIER_NAME = { standard: 'Standard', corner: 'Corner', prime: 'Prime' }
+insert(
+  'public.tiers',
+  Object.entries(S_TIERS).map(([k, tid], i) => ({ id: tid, organization_id: LAMAH, event_id: S_EVENT, name: S_TIER_NAME[k], price_fils: S_PRICE[k], sort: i + 1 })),
+)
+const S_TYPE = id('type'), S_TYPE_FOOD = id('type')
+insert('public.booth_types', [
+  { id: S_TYPE, organization_id: LAMAH, event_id: S_EVENT, name: '3 × 3 m booth', width_m: 3, depth_m: 3, inclusions: ['1 power socket', 'Name board'], food_ready: false },
+  { id: S_TYPE_FOOD, organization_id: LAMAH, event_id: S_EVENT, name: '3 × 3 m food booth', width_m: 3, depth_m: 3, inclusions: ['2 power sockets', 'Sink', 'Name board'], food_ready: true },
+])
+const springBooth = {}
+for (const b of LAYOUT.booths) springBooth[b.label] = id('booth')
+ids.booths.springA1 = springBooth.A1
+const springRows = LAYOUT.booths.map((b) => {
+  const zone = LAYOUT.zones.find((z) => z.key === b.zoneKey)
+  return {
+    id: springBooth[b.label], organization_id: LAMAH, floor_plan_id: S_PLAN, event_id: S_EVENT, section_id: springSections[b.letter],
+    zone_id: zoneIds[b.zoneKey], number: b.number, label: b.label, x: b.x, y: b.y, width: b.width, depth: b.depth, front_side: b.front,
+    booth_type_id: zone.purpose === 'food' ? S_TYPE_FOOD : S_TYPE, tier_id: S_TIERS[b.tier], status: 'open',
+    is_corner: b.isCorner, open_sides: b.openSides, neighbour_ids: b.neighbours.map((l) => springBooth[l]),
+    distances_m: b.distances, footfall: b.footfall, suggested_tier_id: S_TIERS[b.tier],
+  }
+})
+insertBooths(springRows)
+insert(
+  'public.event_categories',
+  Object.entries({ Food: 4, Coffee: 2, Sweets: 2, Fashion: 8, Jewelry: 3, Perfume: 2, Beauty: 3, Crafts: 4, Kids: 3 }).map(([category, cap]) => ({
+    id: id('cat'), organization_id: LAMAH, event_id: S_EVENT, category, cap, clash_rule: 'warn',
   })),
 )
 
@@ -367,6 +476,42 @@ apps.push({
   answers: {}, decline_reason: 'Electronics is not one of the categories for this market.', submitted_at: '2026-12-04T12:00:00Z',
 })
 
+// Spring Bazaar: four early awards (names hidden on the public map) and a few open requests.
+const springLabelOf = (zoneName, n) => {
+  const letter = LAYOUT.zones.find((z) => z.name === zoneName).letter
+  return `${letter}${n}`
+}
+const SPRING_AWARDS = [
+  [springLabelOf('Fashion', 1), 'abaya-lane'], [springLabelOf('Accessories', 2), 'lulu-silver'],
+  [springLabelOf('Food', 2), 'karak-corner'], [springLabelOf('General', 3), 'henna-house'],
+]
+for (const [label, key] of SPRING_AWARDS) {
+  const b = LAYOUT.booths.find((x) => x.label === label)
+  const appId = id('app'), awardId = id('award'), vid = ids.vendors[key]
+  apps.push({ id: appId, organization_id: LAMAH, event_id: S_EVENT, vendor_id: vid, status: 'awarded', answers: {}, submitted_at: '2026-12-11T09:00:00Z' })
+  choices.push({ id: id('choice'), application_id: appId, booth_id: springBooth[label], rank: 1, state: 'awarded' })
+  awards.push({
+    id: awardId, organization_id: LAMAH, event_id: S_EVENT, booth_id: springBooth[label], application_id: appId,
+    awarded_by: ids.users.yousif, awarded_at: '2026-12-12T10:00:00Z', deposit_due_at: '2026-12-14T10:00:00Z', status: 'pending_payment',
+  })
+  issueDeposit({
+    org: LAMAH, event: S_EVENT, vendorId: vid, appId, awardId, boothLabel: label, tier: S_TIER_NAME[b.tier], price: S_PRICE[b.tier],
+    issuedAt: '2026-12-12T10:00:00Z', dueAt: '2026-12-14T10:00:00Z', paidAt: null,
+  })
+}
+const SPRING_REQUESTS = {
+  'pearl-thread': [springLabelOf('Fashion', 2), springLabelOf('Fashion', 3)],
+  'oud-amber': [springLabelOf('Accessories', 1), springLabelOf('Accessories', 3)],
+  'saj-street': [springLabelOf('Food', 1), springLabelOf('Food', 3)],
+  'zaatar-co': [springLabelOf('Food', 1)],
+  'nour-skincare': [springLabelOf('Accessories', 1), springLabelOf('General', 1)],
+}
+for (const [key, labels] of Object.entries(SPRING_REQUESTS)) {
+  const appId = id('app')
+  apps.push({ id: appId, organization_id: LAMAH, event_id: S_EVENT, vendor_id: ids.vendors[key], status: 'submitted', answers: {}, submitted_at: '2026-12-12T12:00:00Z' })
+  labels.forEach((l, i) => choices.push({ id: id('choice'), application_id: appId, booth_id: springBooth[l], rank: i + 1, state: 'pending' }))
+}
+
 // ───────── Souq Al Khamis (organizer B) ─────────
 const K_VENUE = id('venue'), K_EVENT = id('event'), K_DRAFT = id('event'), K_PLAN = id('plan'), K_DRAFT_PLAN = id('plan')
 ids.events.khamisSpring = K_EVENT
@@ -410,6 +555,9 @@ tailInsert('public.tiers', [
 ])
 tailInsert('public.landmarks', [
   { id: id('landmark'), organization_id: KHAMIS, floor_plan_id: K_DRAFT_PLAN, kind: 'entrance', label: 'Gate', x: 10, y: 11, width: 4, depth: 1 },
+])
+tailInsert('public.zones', [
+  { id: id('zone'), organization_id: KHAMIS, floor_plan_id: K_DRAFT_PLAN, name: 'Courtyard', purpose: 'vendors', x: 1, y: 1, width: 18, depth: 8 },
 ])
 tailInsert('public.booth_types', [
   { id: id('type'), organization_id: KHAMIS, event_id: K_DRAFT, name: '3 × 3 m booth', width_m: 3, depth_m: 3 },
@@ -488,14 +636,81 @@ insert('public.notifications', [
 ])
 
 // Lock booth numbers on the published plans (sets each section's next free number).
-sql.push(`update public.floor_plans set published_at = '2026-12-01T06:00:00Z', numbers_locked = true where id in (${q(PLAN)}, ${q(K_PLAN)});\n`)
+sql.push(`update public.floor_plans set published_at = '2026-12-01T06:00:00Z', numbers_locked = true where id in (${q(PLAN)}, ${q(K_PLAN)}, ${q(S_PLAN)});\n`)
 sql.push(
   `insert into private.invoice_sequences (organization_id, next_number) values (${q(LAMAH)}, ${seqs[LAMAH] + 1}), (${q(KHAMIS)}, ${seqs[KHAMIS] + 1});\n`,
 )
 
+// ───────── Demo snapshot ─────────
+// The preview and a backend-less dev server read the published Lamah events from this
+// file (src/features/floor-plan/data/demo.ts), in the same shape the Supabase source returns.
+const num = (v) => (v === null || v === undefined ? null : Number(v))
+const liveAwards = awards.filter((a) => a.status === 'pending_payment' || a.status === 'confirmed')
+function snapshot(eventId) {
+  const ev = rowsOf['public.events'].find((e) => e.id === eventId)
+  const venue = rowsOf['public.venues'].find((v) => v.id === ev.venue_id)
+  const org = rowsOf['public.organizations'].find((o) => o.id === ev.organization_id)
+  const fp = rowsOf['public.floor_plans'].find((p) => p.event_id === eventId)
+  const tiers = rowsOf['public.tiers'].filter((t) => t.event_id === eventId)
+  const booths = rowsOf['public.booths'].filter((b) => b.event_id === eventId)
+  const awarded = new Set(liveAwards.map((a) => a.booth_id))
+  const submitted = new Set(apps.filter((a) => a.event_id === eventId && a.status === 'submitted').map((a) => a.id))
+  const demand = {}
+  for (const c of choices) if (submitted.has(c.application_id) && c.state === 'pending') demand[c.booth_id] = (demand[c.booth_id] ?? 0) + 1
+  const plan = {
+    event: {
+      id: ev.id, slug: ev.slug, orgSlug: org.slug, name: ev.name, organizationName: org.name, venueName: venue.name, startsOn: ev.starts_on, endsOn: ev.ends_on,
+      expectedVisitorsPerDay: num(ev.expected_visitors_per_day), showVendorNames: !!ev.show_vendor_names, vatEnabled: !!ev.vat_enabled,
+      vatRateBp: ev.vat_rate_bp ?? 0, applicationDeadline: ev.application_deadline ?? null,
+    },
+    floor: {
+      id: fp.id, width: fp.width_m, depth: fp.depth_m, areaSqm: num(fp.area_sqm), approximate: !!fp.is_approximate, numbersLocked: true,
+    },
+    zones: (rowsOf['public.zones'] ?? []).filter((z) => z.floor_plan_id === fp.id).map((z) => ({
+      id: z.id, name: z.name, purpose: z.purpose, categories: z.categories ?? [], x: z.x, y: z.y, width: z.width, depth: z.depth,
+    })),
+    sections: rowsOf['public.sections'].filter((x) => x.floor_plan_id === fp.id).map((x) => ({ id: x.id, letter: x.letter, name: x.name ?? null })),
+    landmarks: rowsOf['public.landmarks'].filter((l) => l.floor_plan_id === fp.id).map((l) => ({
+      id: l.id, kind: l.kind, label: l.label ?? null, x: l.x, y: l.y, width: l.width ?? 0, depth: l.depth ?? 0,
+    })),
+    tiers: tiers.map((t) => ({ id: t.id, name: t.name, priceFils: t.price_fils, sort: t.sort ?? 0 })),
+    boothTypes: rowsOf['public.booth_types'].filter((t) => t.event_id === eventId).map((t) => ({
+      id: t.id, name: t.name, inclusions: t.inclusions ?? [], foodReady: !!t.food_ready,
+    })),
+    categories: rowsOf['public.event_categories'].filter((c) => c.event_id === eventId).map((c) => ({
+      category: c.category, cap: c.cap ?? null, clashRule: c.clash_rule ?? 'warn',
+    })),
+    booths: booths.map((b) => ({
+      id: b.id, label: b.label, number: b.number ?? null, x: b.x, y: b.y, width: b.width, depth: b.depth, front: b.front_side,
+      status: awarded.has(b.id) ? 'awarded' : b.status, sectionId: b.section_id ?? null, zoneId: b.zone_id ?? null,
+      tierId: b.tier_id ?? null, boothTypeId: b.booth_type_id ?? null,
+      priceFils: b.price_override_fils ?? tiers.find((t) => t.id === b.tier_id)?.price_fils ?? null,
+      isCorner: !!b.is_corner, openSides: b.open_sides ?? 1, neighbourIds: b.neighbour_ids ?? [], distances: b.distances_m ?? {},
+      footfall: b.footfall ?? null,
+    })),
+    demand,
+    occupants: liveAwards.filter((a) => a.event_id === eventId).map((a) => {
+      const app = apps.find((x) => x.id === a.application_id)
+      const v = vendorRows.find((x) => x.id === app.vendor_id)
+      return { boothId: a.booth_id, category: v.category, businessName: v.business_name }
+    }),
+  }
+  const summary = {
+    id: ev.id, slug: ev.slug, orgSlug: org.slug, name: ev.name, venueName: venue.name, startsOn: ev.starts_on, endsOn: ev.ends_on,
+    boothCount: booths.length, openCount: plan.booths.filter((b) => b.status === 'open').length,
+    approximate: plan.floor.approximate, areaSqm: plan.floor.areaSqm,
+  }
+  return { organizationId: ev.organization_id, summary, plan }
+}
+writeFileSync(
+  path.join(ROOT, 'src/features/floor-plan/data/demo-plans.json'),
+  JSON.stringify({ generatedBy: 'scripts/gen-seed.mjs', events: [snapshot(EVENT), snapshot(S_EVENT)] }) + '\n',
+)
+
 const header = `-- GENERATED by scripts/gen-seed.mjs — do not edit by hand.
 -- "Lamah Winter Market" sample from the prototype: 48 booths, 22 taken, open requests,
--- deposit invoices. Plus "Souq Al Khamis", a second organizer for cross-org RLS tests.
+-- deposit invoices. "Lamah Spring Bazaar", generated from a rough 1000 sqm brief.
+-- Plus "Souq Al Khamis", a second organizer for cross-org RLS tests.
 -- Local demo sign-in: vendor +973 3612 3456 (Qahwa House), code 123456.
 
 begin;
@@ -508,6 +723,6 @@ const usersSql = (() => {
 writeFileSync(path.join(ROOT, 'supabase/seed.sql'), header + [...usersSql, ...sql].join('\n') + '\ncommit;\n')
 writeFileSync(path.join(ROOT, 'supabase/tests/seed-ids.json'), JSON.stringify(ids, null, 2) + '\n')
 console.log(
-  `seed.sql: ${users.length} users, ${vendorRows.length} vendors, ${boothRows.length + kBooths.length + kDraftBooths.length} booths, ` +
+  `seed.sql: ${users.length} users, ${vendorRows.length} vendors, ${boothRows.length + springRows.length + kBooths.length + kDraftBooths.length} booths, ` +
     `${apps.length} applications, ${awards.length} awards, ${invoices.length} invoices`,
 )

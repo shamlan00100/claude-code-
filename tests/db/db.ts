@@ -4,7 +4,7 @@ import seedIds from '../../supabase/tests/seed-ids.json'
 export const ids = seedIds as typeof seedIds & Record<string, unknown>
 
 export const pool = new pg.Pool({
-  connectionString: process.env.DATABASE_URL ?? `postgres://postgres@127.0.0.1:${process.env.PGPORT ?? 54329}/lamah`,
+  connectionString: process.env.DATABASE_URL ?? `postgres://postgres@127.0.0.1:${process.env.PGPORT ?? 54329}/booths`,
   max: 4,
 })
 

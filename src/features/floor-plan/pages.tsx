@@ -1,0 +1,132 @@
+import { useTranslation } from 'react-i18next'
+import { Link, useParams } from 'react-router-dom'
+import { ArrowLeft, ChevronRight, Info } from 'lucide-react'
+import { formatDate } from '@/lib/dates'
+import { Card } from '@/components/ui/card'
+import { Chip } from '@/components/ui/chip'
+import { EmptyState } from '@/components/layout/EmptyState'
+import { PageHeader } from '@/components/layout/Placeholder'
+import { useEvents, useMyCategory, usePlan } from './data/hooks'
+import type { PlanKey } from './data/source'
+import { FloorPlanView } from './FloorPlanView'
+import type { EventSummary, Viewer } from './types'
+
+const dateRange = (a: string, b: string) => `${formatDate(a, 'en-GB', { year: undefined })} – ${formatDate(b)}`
+
+function Loading() {
+  const { t } = useTranslation()
+  return (
+    <p role="status" className="py-16 text-center text-sm text-fg-muted">
+      {t('common.loading')}…
+    </p>
+  )
+}
+
+function ErrorNote() {
+  const { t } = useTranslation()
+  return <EmptyState title={t('plan.loadFailed')} body="" />
+}
+
+function EventCard({ e, to }: { e: EventSummary; to: string }) {
+  const { t } = useTranslation()
+  return (
+    <li>
+      <Link to={to} className="group block rounded-card focus-visible:outline-none">
+        <Card className="flex items-center gap-4 p-5 transition-shadow group-hover:shadow-raised group-focus-visible:ring-2 group-focus-visible:ring-accent">
+          <div className="min-w-0 flex-1">
+            <h2 className="font-display text-2xl leading-tight text-fg">{e.name}</h2>
+            <p className="mt-1 text-sm text-fg-muted">
+              {e.venueName} · {dateRange(e.startsOn, e.endsOn)}
+            </p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <Chip tone={e.openCount ? 'success' : 'neutral'}>
+                <span className="tabular-nums">{t('plan.boothsOpen', { open: e.openCount, count: e.boothCount })}</span>
+              </Chip>
+              {e.approximate && <Chip tone="accent">{t('plan.approximate')}</Chip>}
+            </div>
+          </div>
+          <ChevronRight aria-hidden className="size-5 shrink-0 text-fg-muted rtl:rotate-180" />
+        </Card>
+      </Link>
+    </li>
+  )
+}
+
+function EventList({ viewer }: { viewer: Viewer }) {
+  const { t } = useTranslation()
+  const events = useEvents(viewer)
+  const ns = viewer === 'vendor' ? 'vendor' : 'org'
+  return (
+    <div className="flex flex-col gap-6">
+      <div>
+        <PageHeader title={t(`${ns}.events.title`)} />
+        <p className="mt-3 text-sm text-fg-muted">{t(`${ns}.events.subtitle`)}</p>
+      </div>
+      {events.status === 'loading' && <Loading />}
+      {events.status === 'error' && <ErrorNote />}
+      {events.status === 'ready' &&
+        (events.data.length ? (
+          <ul className="flex flex-col gap-3">
+            {events.data.map((e) => (
+              <EventCard key={e.id} e={e} to={viewer === 'vendor' ? `/v/events/${e.orgSlug}/${e.slug}` : `/org/events/${e.id}/plan`} />
+            ))}
+          </ul>
+        ) : (
+          <EmptyState title={t(`${ns}.events.emptyTitle`)} body={t(`${ns}.events.emptyBody`)} />
+        ))}
+    </div>
+  )
+}
+
+export const VendorEventsPage = () => <EventList viewer="vendor" />
+export const OrgEventsPage = () => <EventList viewer="org" />
+
+function PlanPage({ planKey, viewer, back }: { planKey: PlanKey; viewer: Viewer; back: string }) {
+  const { t } = useTranslation()
+  const plan = usePlan(planKey, viewer)
+  const myCategory = useMyCategory(viewer)
+  if (plan.status === 'loading') return <Loading />
+  if (plan.status === 'error') return <ErrorNote />
+  if (!plan.data) return <EmptyState title={t('plan.notFound')} body="" action={<Link to={back} className="text-sm font-medium text-fg underline">{t('plan.back')}</Link>} />
+  const p = plan.data
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-3">
+        <Link to={back} className="inline-flex min-h-11 w-fit items-center gap-2 text-sm font-medium text-fg-muted hover:text-fg">
+          <ArrowLeft aria-hidden className="size-4 rtl:rotate-180" />
+          {t('plan.back')}
+        </Link>
+        <div className="flex flex-wrap items-end justify-between gap-3 border-b border-line pb-5">
+          <div>
+            <p className="text-xs font-medium uppercase tracking-wide text-fg-muted">{p.event.organizationName}</p>
+            <h1 className="mt-1 text-3xl leading-tight text-fg sm:text-4xl">{p.event.name}</h1>
+            <p className="mt-1 text-sm text-fg-muted">
+              {p.event.venueName} · {dateRange(p.event.startsOn, p.event.endsOn)} ·{' '}
+              <span className="tabular-nums">{t('plan.size', { width: p.floor.width, depth: p.floor.depth })}</span>
+            </p>
+          </div>
+        </div>
+        {p.floor.approximate && (
+          <p className="flex gap-2 rounded-control border border-accent/50 bg-accent/10 p-3 text-sm text-fg">
+            <Info aria-hidden className="mt-0.5 size-4 shrink-0" />
+            <span>
+              <span className="font-medium">{t('plan.approximate')}.</span>{' '}
+              {t('plan.approximateHint', { area: p.floor.areaSqm ?? Math.round(p.floor.width * p.floor.depth) })}
+            </span>
+          </p>
+        )}
+      </div>
+      <FloorPlanView plan={p} viewer={viewer} myCategory={myCategory} />
+    </div>
+  )
+}
+
+export function VendorEventPlanPage() {
+  const { org = '', event = '' } = useParams()
+  return <PlanPage planKey={{ by: 'slug', orgSlug: org, slug: event }} viewer="vendor" back="/v" />
+}
+
+export function OrgEventPlanPage() {
+  const { id = '' } = useParams()
+  return <PlanPage planKey={{ by: 'id', id }} viewer="org" back="/org" />
+}

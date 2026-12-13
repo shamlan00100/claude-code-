@@ -54,7 +54,7 @@ function supabaseAdapter(client: NonNullable<typeof supabase>): AuthAdapter {
  * Any phone or email works; the code is always 123456. Never included in production builds.
  */
 export const DEV_OTP = '123456'
-const DEV_KEY = 'lamah.dev-session'
+const DEV_KEY = 'booths.dev-session'
 
 /** localStorage when available; an in-memory fallback in sandboxed previews. */
 const memory = new Map<string, string>()

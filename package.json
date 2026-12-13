@@ -1,5 +1,5 @@
 {
-  "name": "lamah-booths",
+  "name": "booths",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -13,6 +13,7 @@
     "test:db": "vitest run -c vitest.db.config.ts",
     "db:reset": "scripts/db.sh reset",
     "db:seed": "node scripts/gen-seed.mjs",
+    "db:types": "node scripts/gen-types.mjs",
     "build:preview": "tsc -b && vite build --mode preview --base ./ --outDir dist-preview"
   },
   "dependencies": {

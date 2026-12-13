@@ -3,12 +3,12 @@
 #   scripts/db.sh start   start (or create) the cluster on $PGPORT (default 54329)
 #   scripts/db.sh reset   drop and recreate the database, apply shim + migrations + seed
 #   scripts/db.sh stop
-# Uses the Postgres binaries on this machine (16+). Data lives in $LAMAH_PGDATA.
+# Uses the Postgres binaries on this machine (16+). Data lives in $BOOTHS_PGDATA.
 set -euo pipefail
 
 PGPORT="${PGPORT:-54329}"
-DATA="${LAMAH_PGDATA:-${TMPDIR:-/tmp}/lamah-pg}"
-DB="${PGDATABASE:-lamah}"
+DATA="${BOOTHS_PGDATA:-${TMPDIR:-/tmp}/booths-pg}"
+DB="${PGDATABASE:-booths}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 
 BIN="$(pg_config --bindir 2>/dev/null || true)"

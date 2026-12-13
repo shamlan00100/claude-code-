@@ -41,6 +41,7 @@ const RULES: Record<string, ((c: Ctx) => string) | null> = {
   'public.floor_plans': (c) => `${member(c, 'organization_id')} or (event_id is not null and ${eventVisible(c, 'event_id')})`,
   'public.landmarks': (c) => `${member(c, 'organization_id')} or ${planVisible(c, 'floor_plan_id')}`,
   'public.sections': (c) => `${member(c, 'organization_id')} or ${planVisible(c, 'floor_plan_id')}`,
+  'public.zones': (c) => `${member(c, 'organization_id')} or ${planVisible(c, 'floor_plan_id')}`,
   'public.booth_types': (c) => `${member(c, 'organization_id')} or ${eventVisible(c, 'event_id')}`,
   'public.tiers': (c) => `${member(c, 'organization_id')} or ${eventVisible(c, 'event_id')}`,
   'public.booths': (c) => `${member(c, 'organization_id')} or (event_id is not null and ${eventVisible(c, 'event_id')})`,
@@ -127,7 +128,7 @@ describe('the matrix is not vacuous', () => {
       expect((await q('select count(*)::int n from invoices')).rows[0].n).toBe(0) // door staff: no money
       await as(actors.anon)
       expect((await q('select count(*)::int n from vendors')).rows[0].n).toBe(0)
-      expect((await q('select count(*)::int n from booths')).rows[0].n).toBe(54) // two published events
+      expect((await q('select count(*)::int n from booths')).rows[0].n).toBe(86) // three published events: 48 + 32 + 6
     }))
 })
 
