@@ -21,7 +21,7 @@ export function VendorShell() {
   return (
     <div className="flex min-h-dvh flex-col">
       <SkipLink />
-      <header className="sticky top-0 z-20 bg-bar pt-[env(safe-area-inset-top)] text-on-bar">
+      <header className="sticky top-0 z-20 bg-bar print:hidden pt-[env(safe-area-inset-top)] text-on-bar">
         <div className="mx-auto flex h-14 max-w-3xl items-center justify-between gap-2 px-4">
           <Wordmark to="/v" tone="onInk" />
           <div className="flex items-center gap-1">
@@ -32,12 +32,12 @@ export function VendorShell() {
           </div>
         </div>
       </header>
-      <main id="main" className="mx-auto w-full max-w-3xl flex-1 px-4 pt-6 pb-28">
+      <main id="main" className="mx-auto w-full max-w-3xl flex-1 px-4 pt-6 pb-28 print:max-w-none print:p-0">
         <Outlet />
       </main>
       <nav
         aria-label={t('roles.vendor')}
-        className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)]"
+        className="print:hidden fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)]"
       >
         <ul className="mx-auto grid max-w-3xl grid-cols-4">
           {NAV.map(({ to, key, icon: Icon, ...rest }) => (

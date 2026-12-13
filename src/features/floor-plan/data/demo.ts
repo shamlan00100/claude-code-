@@ -5,6 +5,7 @@ import type { EventSetup } from '@/features/event-setup/types'
 import snapshot from './demo-plans.json'
 import { demoVendorSource } from '@/features/onboarding/demo-source'
 import type { DeskAward, DeskRequest, DeskVendor } from '@/features/award-desk/types'
+import type { Invoice, OrgSettings } from '@/features/invoices/types'
 
 export interface DemoEvent {
   organizationId: string
@@ -13,6 +14,11 @@ export interface DemoEvent {
   setup: EventSetup
   /** Requests, vendors and awards for the award desk (sample events only; empty for new ones). */
   desk?: { requests: DeskRequest[]; vendors: DeskVendor[]; awards: DeskAward[]; nextInvoiceNumber?: number }
+  /** The organization's invoice settings and this event's invoices (seeded ones without paymentsMode/organizationId/eventId). */
+  billing?: {
+    org: Omit<OrgSettings, 'prefixLocked' | 'role'>
+    invoices: (Omit<Invoice, 'paymentsMode' | 'organizationId' | 'eventId'> & Partial<Pick<Invoice, 'organizationId' | 'eventId'>>)[]
+  }
 }
 
 /**

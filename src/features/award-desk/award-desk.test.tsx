@@ -56,7 +56,7 @@ describe('award desk', () => {
     expect(within(dialog).getByText('4 other requests move on to their next choice.')).toBeInTheDocument()
     await user.click(within(dialog).getByRole('button', { name: 'Award booth C1' }))
 
-    expect(await screen.findByText(/Booth C1 awarded to Qahwa House\. Deposit invoice LAM-00027/)).toBeInTheDocument()
+    expect(await screen.findByText(/Booth C1 awarded to Qahwa House\. Deposit invoice LAM-00049/)).toBeInTheDocument()
     expect(within(list).queryByRole('button', { name: /^C1/ })).not.toBeInTheDocument()
     expect(screen.getByText('Coffee 3 / 3')).toBeInTheDocument()
     // The floor plan shows the booth as taken.

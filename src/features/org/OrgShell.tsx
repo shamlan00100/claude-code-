@@ -23,7 +23,7 @@ export function OrgShell() {
     <div className="min-h-dvh">
       <SkipLink />
       {/* Brand bar: ink in both themes. */}
-      <header className="sticky top-0 z-30 bg-bar pt-[env(safe-area-inset-top)] text-on-bar">
+      <header className="sticky top-0 z-30 bg-bar print:hidden pt-[env(safe-area-inset-top)] text-on-bar">
         <div className="flex h-16 items-center justify-between gap-3 px-5 lg:px-6">
           <Wordmark to="/org" tone="onInk" />
           <div className="flex items-center gap-2">
@@ -37,8 +37,8 @@ export function OrgShell() {
           </div>
         </div>
       </header>
-      <div className="lg:grid lg:grid-cols-[248px_minmax(0,1fr)]">
-        <aside className="border-b border-line bg-surface lg:sticky lg:top-16 lg:h-[calc(100dvh-4rem)] lg:border-e lg:border-b-0">
+      <div className="lg:grid lg:grid-cols-[248px_minmax(0,1fr)] print:block">
+        <aside className="border-b border-line bg-surface print:hidden lg:sticky lg:top-16 lg:h-[calc(100dvh-4rem)] lg:border-e lg:border-b-0">
           <nav aria-label={t('roles.organizer')} className="overflow-x-auto px-3 py-2 lg:px-3 lg:py-5">
             <ul className="flex gap-1 lg:flex-col">
               {NAV.map(({ to, key, icon: Icon, ...rest }) => (
@@ -63,7 +63,7 @@ export function OrgShell() {
             </ul>
           </nav>
         </aside>
-        <main id="main" className="mx-auto w-full max-w-6xl px-5 py-8 lg:px-12 lg:py-12">
+        <main id="main" className="mx-auto w-full max-w-6xl px-5 py-8 lg:px-12 lg:py-12 print:max-w-none print:p-0">
           <Outlet />
         </main>
       </div>

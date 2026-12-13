@@ -4,36 +4,16 @@
  * A request the preview's own vendor sent (booking demo) shows up here too, and a decision on
  * it shows on their "My requests".
  */
-import { demoStore, summarize, type DemoEvent } from '@/features/floor-plan/data/demo'
+import { demoStore, summarize } from '@/features/floor-plan/data/demo'
 import { demoBookingSource, updateDemoRequest } from '@/features/booking/demo-source'
 import { demoVendorSource } from '@/features/onboarding/demo-source'
 import { applyAward, applyDecision, applyUncontested, checkAward, deskStats, isActive } from './logic'
 import type { AwardDeskSource } from './source'
+import { nextDemoNumber as nextNumber } from '@/features/invoices/demo-org'
 import { AwardError, type DeskData, type DeskRequest, type DeskVendor } from './types'
 
-const SEQ = 'booths.demo.invoiceSeq.v1'
 const PUBLISHED = new Set(['open', 'closed', 'live'])
 const ME = 'preview-vendor'
-
-const prefixOf = (orgSlug: string) => (orgSlug === 'lamah' ? 'LAM' : orgSlug.replace(/[^a-z]/gi, '').slice(0, 3).toUpperCase() || 'INV')
-
-function nextNumber(e: DemoEvent): string {
-  let seqs: Record<string, number> = {}
-  try {
-    seqs = JSON.parse(localStorage.getItem(SEQ) ?? '{}') as Record<string, number>
-  } catch {
-    /* start again */
-  }
-  const fromSeed = Math.max(1, ...demoStore.all().filter((x) => x.organizationId === e.organizationId).map((x) => x.desk?.nextInvoiceNumber ?? 1))
-  const n = Math.max(seqs[e.organizationId] ?? 0, fromSeed)
-  seqs[e.organizationId] = n + 1
-  try {
-    localStorage.setItem(SEQ, JSON.stringify(seqs))
-  } catch {
-    /* this page only */
-  }
-  return `${prefixOf(e.plan.event.orgSlug)}-${String(n).padStart(5, '0')}`
-}
 
 const published = (id: string) => {
   const e = demoStore.get(id)
@@ -131,6 +111,12 @@ async function save(eventId: string, d: DeskData) {
       }),
     })
   }
+}
+
+/** Change the desk the way a database function would (invoices: confirm or cancel an award), and keep it. */
+export async function mutateDemoDesk(eventId: string, fn: (d: DeskData) => DeskData) {
+  const d = await load(eventId)
+  if (d) await save(eventId, fn(d))
 }
 
 export const demoAwardDeskSource: AwardDeskSource = {

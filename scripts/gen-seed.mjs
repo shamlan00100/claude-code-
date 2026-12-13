@@ -70,7 +70,10 @@ const KHAMIS = id('org')
 const UNPUBLISHED = id('org') // a new organizer with nothing published yet
 ids.orgs = { lamah: LAMAH, khamis: KHAMIS, unpublished: UNPUBLISHED }
 insert('public.organizations', [
-  { id: LAMAH, name: 'Lamah Events', slug: 'lamah', cr_number: '154321-1', vat_trn: '220012345600002', invoice_prefix: 'LAM' },
+  { id: LAMAH, name: 'Lamah Events', slug: 'lamah', cr_number: '154321-1', vat_trn: '220012345600002', invoice_prefix: 'LAM',
+    address: 'Office 21, Building 1450, Road 4626, Seef 446, Manama, Bahrain', email: 'billing@lamah.example', phone: '+973 1700 0000',
+    bank_details: 'National Bank of Bahrain · IBAN BH00 NBOB 0000 0000 0000 00 · Lamah Events W.L.L.',
+    invoice_footer: 'Thank you for exhibiting with Lamah Events. Refunds follow the terms of each event.', payments_mode: 'test' },
   { id: KHAMIS, name: 'Souq Al Khamis Events', slug: 'khamis', cr_number: '160987-1', vat_trn: '220098765400002', invoice_prefix: 'KHM' },
   { id: UNPUBLISHED, name: 'Muharraq Makers', slug: 'muharraq-makers', invoice_prefix: 'MM' },
 ])
@@ -425,6 +428,34 @@ function issueDeposit({ org, event, vendorId, appId, awardId, boothLabel, tier, 
   return invId
 }
 
+// Once the deposit is paid the booth is confirmed and the balance invoice follows (M8),
+// due on the event's balance date. A few vendors have already paid it by bank transfer.
+function issueBalance({ org, event, vendorId, appId, awardId, boothLabel, tier, price, issuedAt, dueAt, paidAt }) {
+  const deposit = Math.round((price * 30) / 100)
+  const sub = price - deposit
+  const vat = vatOf(sub, 1000)
+  const invId = id('invoice')
+  seqs[org] += 1
+  invoices.push({
+    id: invId, organization_id: org, event_id: event, vendor_id: vendorId, application_id: appId, award_id: awardId,
+    kind: 'balance', seq: seqs[org], number: `${PREFIX[org]}-${String(seqs[org]).padStart(5, '0')}`,
+    issued_at: issuedAt, due_at: dueAt, subtotal_fils: sub, vat_fils: vat, total_fils: sub + vat,
+    status: paidAt ? 'paid' : 'open', paid_at: paidAt,
+  })
+  lines.push({
+    id: id('line'), invoice_id: invId, position: 1, description: `Balance · ${tier} booth ${boothLabel}`,
+    quantity: 1, unit_price_fils: sub, vat_rate_bp: 1000, subtotal_fils: sub, vat_fils: vat, total_fils: sub + vat,
+  })
+  if (paidAt) {
+    payments.push({
+      id: id('payment'), organization_id: org, invoice_id: invId, vendor_id: vendorId, method: 'bank_transfer',
+      gateway: 'manual', gateway_ref: `NBB-${invId.slice(-6).toUpperCase()}`, amount_fils: sub + vat, paid_at: paidAt,
+      recorded_by: ids.users.noora,
+    })
+  }
+  return invId
+}
+
 // Awarded vendors: one application each (the sponsor's covers two booths).
 const appByVendor = {}
 let day = 2
@@ -452,6 +483,12 @@ for (const [label, [name]] of Object.entries(TAKEN)) {
     org: LAMAH, event: EVENT, vendorId: vid, appId, awardId, boothLabel: label, tier: tierName(r, i), price: priceOf(r, i),
     issuedAt: awardedAt, dueAt: `2026-12-${String(Math.min(day + 3, 11)).padStart(2, '0')}T10:00:00Z`,
     paidAt: `2026-12-${String(Math.min(day + 2, 10)).padStart(2, '0')}T15:30:00Z`,
+  })
+  const nth = awards.filter((x) => x.event_id === EVENT).length
+  issueBalance({
+    org: LAMAH, event: EVENT, vendorId: vid, appId, awardId, boothLabel: label, tier: tierName(r, i), price: priceOf(r, i),
+    issuedAt: `2026-12-${String(Math.min(day + 2, 10)).padStart(2, '0')}T15:31:00Z`, dueAt: '2027-01-08T20:59:59Z',
+    paidAt: nth % 4 === 1 ? '2026-12-12T09:15:00Z' : null,
   })
   audit.push({ organization_id: LAMAH, actor_user_id: ids.users.yousif, action: 'award', entity: 'booth', entity_id: ids.booths[label], data: { label, vendor: name }, at: awardedAt })
   day = day >= 7 ? 2 : day + 1
@@ -804,7 +841,43 @@ function snapshot(eventId) {
     }),
     nextInvoiceNumber: seqs[ev.organization_id] + 1,
   }
-  return { organizationId: ev.organization_id, summary, plan, setup, desk }
+  // Invoices and payments (src/features/invoices/demo-source.ts). Parties mirror private.invoice_parties().
+  const strip = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== null && v !== undefined && v !== ''))
+  const seller = strip({
+    name: org.name, crNumber: org.cr_number, vatTrn: org.vat_trn, address: org.address, email: org.email, phone: org.phone,
+    bankDetails: org.bank_details, footer: org.invoice_footer,
+  })
+  const evInvoices = invoices.filter((i) => i.event_id === eventId)
+  const billing = {
+    org: {
+      id: org.id, name: org.name, crNumber: org.cr_number ?? null, vatTrn: org.vat_trn ?? null, address: org.address ?? null,
+      email: org.email ?? null, phone: org.phone ?? null, bankDetails: org.bank_details ?? null, footer: org.invoice_footer ?? null,
+      invoicePrefix: org.invoice_prefix, paymentsMode: org.payments_mode ?? 'off',
+    },
+    invoices: evInvoices.map((i) => {
+      const v = vendorRows.find((x) => x.id === i.vendor_id)
+      const u = users.find((x) => x.id === v.owner_user_id)
+      const w = awards.find((x) => x.id === i.award_id)
+      return {
+        id: i.id, number: i.number, kind: i.kind, status: i.status, issuedAt: iso(i.issued_at), dueAt: iso(i.due_at),
+        subtotalFils: i.subtotal_fils, vatFils: i.vat_fils, totalFils: i.total_fils, paidAt: iso(i.paid_at), note: i.note ?? null,
+        vendorId: i.vendor_id, awardId: i.award_id ?? null, boothId: w?.booth_id ?? null, creditsInvoiceId: i.credits_invoice_id ?? null,
+        lines: lines.filter((l) => l.invoice_id === i.id).map((l) => ({
+          description: l.description, quantity: l.quantity, unitPriceFils: l.unit_price_fils, vatRateBp: l.vat_rate_bp,
+          subtotalFils: l.subtotal_fils, vatFils: l.vat_fils, totalFils: l.total_fils,
+        })),
+        payments: payments.filter((x) => x.invoice_id === i.id).map((x) => ({
+          id: x.id, method: x.method, gateway: x.gateway ?? null, reference: x.gateway_ref ?? null, amountFils: x.amount_fils, paidAt: iso(x.paid_at),
+        })),
+        parties: {
+          seller,
+          buyer: strip({ name: v.business_name, crNumber: v.cr_number, contact: v.contact_name, email: u?.email, phone: u?.phone }),
+          event: strip({ name: ev.name, venue: venue.name, startsOn: ev.starts_on, endsOn: ev.ends_on }),
+        },
+      }
+    }),
+  }
+  return { organizationId: ev.organization_id, summary, plan, setup, desk, billing }
 }
 writeFileSync(
   path.join(ROOT, 'src/features/floor-plan/data/demo-plans.json'),

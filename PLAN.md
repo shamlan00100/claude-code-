@@ -181,13 +181,26 @@ Each milestone ends with a working, demoable app. Don't start the next until the
   - **Preview:** decisions are kept in the browser with the demo event, so the floor plan and the vendor's own "My requests" follow them. A request sent from the preview's vendor side appears on the desk.
   - The seed gives the Winter applicants documents and ratings: Seef Florals has no food licence and Mint Tea Cart's runs out before the market, to show the flags.
 
-### M8 — Invoices and payments
+### M8 — Invoices and payments ✅
 - Sequential VAT-compliant invoice numbers per organization; invoices are never edited (credit notes instead).
 - Deposit on award, balance on the balance date, add-on invoices.
 - Payment links through the gateway adapter; webhook marks paid; manual "mark paid" for bank transfer.
 - Scheduled job: reminder at half the deposit window, auto-expire unpaid awards, offer to waitlist.
 - PDF invoice with organizer branding.
 - **Done when:** a test payment flips status, sends a receipt and appears in the organizer's report.
+- **Status (2026-12-14):** done. 113 app tests and 445 database tests pass; screenshots in `docs/screens/m8/` (organizer at 1440px and vendor at 390px, light and dark, plus the printed credit note). The "done when" check runs twice: a database test (`pay_invoice_test` marks the deposit paid, confirms the booth, issues the balance, and queues a `receipt` notification) and an app test (the vendor pays in test mode and sees the receipt; the organizer's report counts it).
+- **Decisions:**
+  - **The invoice keeps who and what it was for.** `invoices.parties` freezes the seller (organization name, CR, VAT TRN, address, contact, bank details, footer), the buyer (business, CR, contact) and the event at issue. Changing settings later never changes an issued invoice.
+  - **One gapless sequence per organization, prefix fixed once used** (`LAM-00049`). The prefix is set in Settings and locks with the first invoice; the database refuses a change (`prefix_locked`).
+  - **VAT per line, half away from zero.** Titled "Tax invoice" when the organization has a VAT number, else "Invoice". Credit notes mirror the lines with negative quantities.
+  - **Paying a deposit confirms the booth** and issues the balance (booth price less the deposit subtotal) due on the balance date, or the event start, and an add-on invoice for what the vendor picked. Part payments are allowed; overpaying is refused.
+  - **A credit note on a booth's deposit or balance cancels the booth:** every open or paid invoice of it is credited, the award ends, the booth opens again and the request goes back to waiting. The refund due (what was paid) is reported, not paid out: refunds happen outside the app.
+  - **Who can do what.** Owners and finance record payments and issue credit notes; managers see invoices; door staff see none. Only owners change Settings. Vendors see their own invoices and pay them.
+  - **Payments mode per organization: off or test.** Off: vendors pay by transfer or in person and the organizer records it (method, reference, date). Test: vendors get a Pay button that settles without moving money (`pay_invoice_test`, gateway `test`). **Live payments wait for a gateway** (Tap, Benefit or a bank's): the webhook will call `private.apply_gateway_payment`, which is idempotent on the gateway reference and checks the amount.
+  - **Scheduled job `run_billing_jobs`** (pg_cron, every 10 minutes where available): reminder at half the deposit window, expiry of unpaid awards (award, deposit invoice and booth released; passed-over choices for that booth come back so the waiting requests show on the award desk; owners and managers are told how many are waiting), and any missing balance or add-on invoices. Offering the booth stays the organizer's decision on the award desk.
+  - **PDF = the browser's print.** The invoice page prints as a clean A4 page with the organizer's details (app chrome hidden, always light). A server-made PDF for email attachments comes with notifications.
+  - **Settings tab built** (it was a placeholder labelled M4): business details, invoice prefix, bank details, footer and payments mode.
+  - **Preview:** the scheduled job doesn't run, so an unpaid deposit shows Overdue instead of expiring.
 
 ### M9 — 3D booth designer (vendor)
 - **Purpose: design and procurement only.** It helps the vendor picture the booth and gives contractors and suppliers something to quote from. It is **not** a virtual booth or online shop: no product listings, no online purchases, no virtual walkthrough for shoppers.

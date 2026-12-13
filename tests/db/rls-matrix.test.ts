@@ -123,7 +123,7 @@ describe('the matrix is not vacuous', () => {
       await as(actors.qahwa)
       expect((await q('select count(*)::int n from invoices')).rows[0].n).toBe(0)
       await as(actors.clay)
-      expect((await q('select count(*)::int n from invoices')).rows[0].n).toBe(2) // one at each organizer
+      expect((await q('select count(*)::int n from invoices')).rows[0].n).toBe(3) // Lamah deposit + balance, Khamis deposit
       await as(actors.ali)
       expect((await q('select count(*)::int n from invoices')).rows[0].n).toBe(0) // door staff: no money
       await as(actors.anon)

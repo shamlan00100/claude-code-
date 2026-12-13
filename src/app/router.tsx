@@ -6,9 +6,9 @@ import { SignInPage } from '@/features/auth/SignInPage'
 import { RequireAuth } from '@/features/auth/RequireAuth'
 import { OrgShell } from '@/features/org/OrgShell'
 import { VendorShell } from '@/features/vendor/VendorShell'
-import { OrgInvoicesPage, OrgSettingsPage } from '@/features/org/pages'
+import { OrgInvoicePage, OrgInvoicesPage, VendorInvoicePage, VendorInvoicesPage } from '@/features/invoices/pages'
+import { OrgSettingsPage } from '@/features/invoices/SettingsPage'
 import { AwardDeskEventsPage, AwardDeskPage } from '@/features/award-desk/pages'
-import { VendorInvoicesPage } from '@/features/vendor/pages'
 import { RequireVendorProfile, VendorProfileProvider } from '@/features/onboarding/hooks'
 import { OnboardingPage } from '@/features/onboarding/OnboardingPage'
 import { VendorProfilePage } from '@/features/onboarding/ProfilePage'
@@ -41,6 +41,7 @@ export const routes: RouteObject[] = [
       { path: 'award-desk', element: <AwardDeskEventsPage /> },
       { path: 'events/:id/awards', element: <AwardDeskPage /> },
       { path: 'invoices', element: <OrgInvoicesPage /> },
+      { path: 'invoices/:id', element: <OrgInvoicePage /> },
       { path: 'settings', element: <OrgSettingsPage /> },
     ],
   },
@@ -68,6 +69,7 @@ export const routes: RouteObject[] = [
           { path: 'invite/:token', element: <InvitePage /> },
           { path: 'requests', element: <MyRequestsPage /> },
           { path: 'invoices', element: <VendorInvoicesPage /> },
+          { path: 'invoices/:id', element: <VendorInvoicePage /> },
           { path: 'profile', element: <VendorProfilePage /> },
         ],
       },

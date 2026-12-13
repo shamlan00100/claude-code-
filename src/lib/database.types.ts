@@ -633,6 +633,8 @@ export type Database = {
           total_fils: number
           status: Database['public']['Enums']['invoice_status']
           paid_at: string | null
+          parties: Json
+          note: string | null
         }
         Insert: {
           id?: string
@@ -653,6 +655,8 @@ export type Database = {
           total_fils: number
           status?: Database['public']['Enums']['invoice_status']
           paid_at?: string | null
+          parties?: Json
+          note?: string | null
         }
         Update: {
           id?: string
@@ -673,6 +677,8 @@ export type Database = {
           total_fils?: number
           status?: Database['public']['Enums']['invoice_status']
           paid_at?: string | null
+          parties?: Json
+          note?: string | null
         }
         Relationships: []
       }
@@ -786,6 +792,12 @@ export type Database = {
           invoice_prefix: string
           currency: string
           created_at: string
+          address: string | null
+          email: string | null
+          phone: string | null
+          bank_details: string | null
+          invoice_footer: string | null
+          payments_mode: string
         }
         Insert: {
           id?: string
@@ -797,6 +809,12 @@ export type Database = {
           invoice_prefix?: string
           currency?: string
           created_at?: string
+          address?: string | null
+          email?: string | null
+          phone?: string | null
+          bank_details?: string | null
+          invoice_footer?: string | null
+          payments_mode?: string
         }
         Update: {
           id?: string
@@ -808,6 +826,12 @@ export type Database = {
           invoice_prefix?: string
           currency?: string
           created_at?: string
+          address?: string | null
+          email?: string | null
+          phone?: string | null
+          bank_details?: string | null
+          invoice_footer?: string | null
+          payments_mode?: string
         }
         Relationships: []
       }
@@ -1177,12 +1201,24 @@ export type Database = {
         Args: { p_booth: string }
         Returns: Json
       }
+      issue_credit_note: {
+        Args: { p_invoice: string; p_reason: string }
+        Returns: Json
+      }
       lock_booth_numbers: {
         Args: { p_plan: string }
         Returns: string
       }
+      pay_invoice_test: {
+        Args: { p_invoice: string }
+        Returns: Json
+      }
       publish_event: {
         Args: { p_event: string }
+        Returns: Json
+      }
+      record_payment: {
+        Args: { p_invoice: string; p_method: Database['public']['Enums']['payment_method']; p_amount_fils: number; p_reference?: string; p_paid_at?: string }
         Returns: Json
       }
       release_hold: {
@@ -1193,6 +1229,10 @@ export type Database = {
         Args: { p_plan: string }
         Returns: number
       }
+      run_billing_jobs: {
+        Args: { p_now?: string }
+        Returns: Json
+      }
       save_event_setup: {
         Args: { p_event: string; p_setup: Json; p_expected_version?: string }
         Returns: string
@@ -1200,6 +1240,10 @@ export type Database = {
       save_floor_plan: {
         Args: { p_plan: string; p_layout: Json; p_expected_version?: string }
         Returns: Json
+      }
+      save_org_settings: {
+        Args: { p_org: string; p: Json }
+        Returns: unknown
       }
       submit_application: {
         Args: { p_event: string; p_choices: unknown; p_addons?: Json; p_answers?: Json; p_expected_version?: string }

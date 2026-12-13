@@ -94,38 +94,41 @@
   --ds-duration: 180ms;
 }
 
-[data-theme='souqos-dark'] {
-  color-scheme: dark;
-  --ds-canvas: var(--palette-ink-950);
-  --ds-surface: var(--palette-ink-900);
-  --ds-muted: var(--palette-ink-800);
-  --ds-line: var(--palette-ink-700);
-  --ds-fg: var(--palette-paper);
-  --ds-fg-muted: var(--palette-slate-400);
-  --ds-primary: var(--palette-green-500);
-  --ds-on-primary: var(--palette-ink-950);
-  --ds-accent: var(--palette-green-500);
-  --ds-accent-2: var(--palette-green-400);
-  --ds-success: var(--palette-green-400);
-  --ds-danger: var(--palette-red-400);
-  --ds-warning: var(--palette-amber-500);
+/* Dark is for screens: a printed invoice is always ink on paper. */
+@media screen {
+  [data-theme='souqos-dark'] {
+    color-scheme: dark;
+    --ds-canvas: var(--palette-ink-950);
+    --ds-surface: var(--palette-ink-900);
+    --ds-muted: var(--palette-ink-800);
+    --ds-line: var(--palette-ink-700);
+    --ds-fg: var(--palette-paper);
+    --ds-fg-muted: var(--palette-slate-400);
+    --ds-primary: var(--palette-green-500);
+    --ds-on-primary: var(--palette-ink-950);
+    --ds-accent: var(--palette-green-500);
+    --ds-accent-2: var(--palette-green-400);
+    --ds-success: var(--palette-green-400);
+    --ds-danger: var(--palette-red-400);
+    --ds-warning: var(--palette-amber-500);
 
-  --ds-bar: var(--palette-ink-950);
-  --ds-bar-track: var(--palette-ink-800);
-  --ds-bar-active: var(--palette-ink-700);
-  --ds-on-bar-active: var(--palette-paper);
+    --ds-bar: var(--palette-ink-950);
+    --ds-bar-track: var(--palette-ink-800);
+    --ds-bar-active: var(--palette-ink-700);
+    --ds-on-bar-active: var(--palette-paper);
 
-  --ds-brand-ink: var(--palette-ink-800);
-  --ds-brand-green: var(--palette-green-500);
-  --ds-brand-green-text: var(--palette-green-500);
+    --ds-brand-ink: var(--palette-ink-800);
+    --ds-brand-green: var(--palette-green-500);
+    --ds-brand-green-text: var(--palette-green-500);
 
-  --ds-booth-open-bg: var(--palette-ink-900);
-  --ds-booth-open-border: var(--palette-ink-700);
-  --ds-booth-prime-bg: #2a2212;
-  --ds-booth-prime-border: var(--palette-amber-500);
-  --ds-booth-taken-bg: var(--palette-ink-800);
-  --ds-booth-taken-fg: var(--palette-slate-400);
-  --ds-booth-front: var(--palette-paper);
+    --ds-booth-open-bg: var(--palette-ink-900);
+    --ds-booth-open-border: var(--palette-ink-700);
+    --ds-booth-prime-bg: #2a2212;
+    --ds-booth-prime-border: var(--palette-amber-500);
+    --ds-booth-taken-bg: var(--palette-ink-800);
+    --ds-booth-taken-fg: var(--palette-slate-400);
+    --ds-booth-front: var(--palette-paper);
 
-  --ds-shadow-raised: 0 0 0 1px var(--palette-ink-700), 0 12px 32px -16px rgb(0 0 0 / 0.6);
+    --ds-shadow-raised: 0 0 0 1px var(--palette-ink-700), 0 12px 32px -16px rgb(0 0 0 / 0.6);
+  }
 }
