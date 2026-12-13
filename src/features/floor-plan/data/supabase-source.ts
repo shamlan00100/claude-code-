@@ -1,6 +1,10 @@
 import type { DB } from '@/lib/supabase'
 import type { Footfall, Side, ZonePurpose } from '../layout/engine'
-import type { BoothStatus, ClashRule, EventSummary, PlanData, Viewer } from '../types'
+import { derive, toPayload } from '../editor/model'
+import type { Brief } from '../layout/engine'
+import type {
+  BoothStatus, ClashRule, EventStatus, EventSummary, NumberingDirection, PlanBackground, PlanData, PrefixStyle, Viewer,
+} from '../types'
 import { forViewer, type PlanKey, type PlanSource } from './source'
 
 type Res = { data: unknown; error: { message: string } | null }
@@ -50,7 +54,7 @@ export function supabaseSource(db: DB): PlanSource {
           orgSlug: must(orgs).find((o) => o.id === e.organization_id)?.slug ?? '',
           venueName: must(venues).find((v) => v.id === e.venue_id)?.name ?? '',
           boothCount: mine.length, openCount: mine.filter((b) => b.status === 'open').length,
-          approximate: plan?.is_approximate ?? false, areaSqm: n(plan?.area_sqm ?? null),
+          approximate: plan?.is_approximate ?? false, areaSqm: n(plan?.area_sqm ?? null), status: e.status as EventStatus,
         }
       })
     },
@@ -71,7 +75,7 @@ export function supabaseSource(db: DB): PlanSource {
         db.from('organizations').select('name, slug').eq('id', ev.organization_id).single(),
         db.from('venues').select('name').eq('id', ev.venue_id ?? '').maybeSingle(),
         db.from('zones').select('*').eq('floor_plan_id', fp.id).order('sort'),
-        db.from('sections').select('id, letter, name').eq('floor_plan_id', fp.id),
+        db.from('sections').select('id, letter, name, numbering_direction, start_number, prefix_style').eq('floor_plan_id', fp.id),
         db.from('landmarks').select('*').eq('floor_plan_id', fp.id),
         db.from('tiers').select('*').eq('event_id', ev.id).order('sort'),
         db.from('booth_types').select('id, name, inclusions, food_ready').eq('event_id', ev.id),
@@ -90,13 +94,17 @@ export function supabaseSource(db: DB): PlanSource {
         },
         floor: {
           id: fp.id, width: Number(fp.width_m), depth: Number(fp.depth_m), areaSqm: n(fp.area_sqm),
-          approximate: fp.is_approximate, numbersLocked: fp.numbers_locked,
+          approximate: fp.is_approximate, numbersLocked: fp.numbers_locked, organizationId: fp.organization_id,
+          version: fp.updated_at, background: (fp.background ?? null) as PlanBackground | null, brief: (fp.brief ?? null) as Brief | null,
         },
         zones: must(zones).map((z) => ({
           id: z.id, name: z.name, purpose: z.purpose as ZonePurpose, categories: z.categories,
           x: Number(z.x), y: Number(z.y), width: Number(z.width), depth: Number(z.depth),
         })),
-        sections: must(sections),
+        sections: must(sections).map((x) => ({
+          id: x.id, letter: x.letter, name: x.name, direction: x.numbering_direction as NumberingDirection,
+          startNumber: x.start_number, prefixStyle: x.prefix_style as PrefixStyle,
+        })),
         landmarks: must(landmarks).map((l) => ({
           id: l.id, kind: l.kind, label: l.label, x: Number(l.x), y: Number(l.y), width: Number(l.width), depth: Number(l.depth),
         })),
@@ -110,11 +118,39 @@ export function supabaseSource(db: DB): PlanSource {
           priceFils: b.price_override_fils !== null ? Number(b.price_override_fils) : (tierRows.find((t) => t.id === b.tier_id)?.price_fils ?? null),
           isCorner: b.is_corner, openSides: b.open_sides, neighbourIds: b.neighbour_ids,
           distances: (b.distances_m ?? {}) as Record<string, number>, footfall: b.footfall as Footfall | null,
+          footfallScore: b.footfall_score, labelManual: b.label_is_manual,
         })),
         demand: Object.fromEntries(must(demand).map((d) => [d.booth_id, d.requests])),
         occupants: must(occupants).map((o) => ({ boothId: o.booth_id as string, category: o.category ?? '', businessName: o.business_name })),
       }
       return forViewer(plan, viewer)
+    },
+
+    async savePlan(plan, layout) {
+      const r = await db.rpc('save_floor_plan', {
+        p_plan: plan.floor.id,
+        p_layout: JSON.parse(JSON.stringify(toPayload(layout, derive(layout)))),
+        ...(plan.floor.version ? { p_expected_version: plan.floor.version } : {}),
+      })
+      const out = must(r) as { version: string }
+      return { version: out.version }
+    },
+
+    async lockNumbers(plan) {
+      return { version: must(await db.rpc('lock_booth_numbers', { p_plan: plan.floor.id })) as string }
+    },
+
+    async uploadBackground(plan, file) {
+      const ext = file.type === 'image/jpeg' ? 'jpg' : file.type === 'image/webp' ? 'webp' : 'png'
+      const path = `${plan.floor.organizationId}/${plan.floor.id}/${crypto.randomUUID()}.${ext}`
+      const { error } = await db.storage.from('venue-plans').upload(path, file, { contentType: file.type || 'image/png' })
+      if (error) throw new Error(error.message)
+      return path
+    },
+
+    async backgroundUrl(path) {
+      const { data, error } = await db.storage.from('venue-plans').createSignedUrl(path, 60 * 60)
+      return error ? null : data.signedUrl
     },
 
     async myCategory() {

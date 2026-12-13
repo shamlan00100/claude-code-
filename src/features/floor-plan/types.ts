@@ -1,5 +1,5 @@
 /** Read model for the floor plan viewer. Both data sources (Supabase, demo snapshot) produce it. */
-import type { Footfall, Side, ZonePurpose } from './layout/engine'
+import type { Brief, Footfall, Side, ZonePurpose } from './layout/engine'
 
 export type BoothStatus = 'open' | 'held' | 'awarded' | 'blocked'
 export type ClashRule = 'allow' | 'warn' | 'block'
@@ -16,6 +16,22 @@ export interface EventSummary {
   openCount: number
   approximate: boolean
   areaSqm: number | null
+  status: EventStatus
+}
+
+export type EventStatus = 'draft' | 'open' | 'closed' | 'live' | 'archived'
+export type NumberingDirection = 'ltr' | 'rtl' | 'snake'
+export type PrefixStyle = 'letter_number' | 'letter_dash_number' | 'hall_letter_number'
+
+/** A venue drawing traced under the plan. x/y in metres; the file lives in Storage. */
+export interface PlanBackground {
+  path: string
+  pxPerMetre: number
+  x: number
+  y: number
+  opacity: number
+  naturalWidth: number
+  naturalHeight: number
 }
 
 export interface PlanEvent {
@@ -41,6 +57,11 @@ export interface PlanFloor {
   areaSqm: number | null
   approximate: boolean
   numbersLocked: boolean
+  organizationId: string
+  /** updated_at of the plan, for optimistic saves; null in the demo. */
+  version: string | null
+  background: PlanBackground | null
+  brief: Brief | null
 }
 
 export interface PlanZone {
@@ -58,6 +79,9 @@ export interface PlanSection {
   id: string
   letter: string
   name: string | null
+  direction: NumberingDirection
+  startNumber: number
+  prefixStyle: PrefixStyle
 }
 
 export interface PlanLandmark {
@@ -111,6 +135,8 @@ export interface PlanBooth {
   neighbourIds: string[]
   distances: Record<string, number>
   footfall: Footfall | null
+  footfallScore: number | null
+  labelManual: boolean
 }
 
 export interface PlanOccupant {

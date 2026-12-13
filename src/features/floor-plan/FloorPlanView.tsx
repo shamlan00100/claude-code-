@@ -9,7 +9,9 @@ import { boothViews, filterCounts, FILTERS, matchesFilter, type BoothView, type 
 import type { PlanData, Viewer } from './types'
 
 const ZOOMS = [0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3, 4]
-const MIN_TOUCH_PX = 44
+/** Metres drawn around the hall by PlanCanvas (padding, entrance label and scale bar). */
+const EXTRA_W = 3
+const EXTRA_D = 4.5
 
 function useWidth<T extends HTMLElement>() {
   const ref = useRef<T>(null)
@@ -56,10 +58,10 @@ export function FloorPlanView({ plan, viewer, myCategory }: { plan: PlanData; vi
   const [scrollRef, boxWidth] = useWidth<HTMLDivElement>()
   const desktop = useIsDesktop()
 
-  const fit = boxWidth > 0 ? boxWidth / (plan.floor.width + 3) : 12
-  // On a phone, start zoomed in far enough that every booth is a comfortable tap target.
-  const autoZoom = ZOOMS.find((z) => fit * z * 3 >= MIN_TOUCH_PX) ?? ZOOMS[ZOOMS.length - 1]!
-  const zoom = zoomPick ?? (desktop ? 1 : Math.max(1, autoZoom))
+  // Fit the whole hall on screen by default; zoom in from there.
+  const maxHeight = typeof window !== 'undefined' ? window.innerHeight * 0.72 : 700
+  const fit = boxWidth > 0 ? Math.min(boxWidth / (plan.floor.width + EXTRA_W), maxHeight / (plan.floor.depth + EXTRA_D)) : 12
+  const zoom = zoomPick ?? 1
   const scale = fit * zoom
   const counts = useMemo(() => filterCounts(booths, zoneId), [booths, zoneId])
   const isMatch = useCallback((b: BoothView) => matchesFilter(b, filter, zoneId), [filter, zoneId])
@@ -135,7 +137,7 @@ export function FloorPlanView({ plan, viewer, myCategory }: { plan: PlanData; vi
           </div>
         </div>
 
-        <div ref={scrollRef} className="max-h-[70dvh] overflow-auto overscroll-contain bg-canvas/60 lg:max-h-none">
+        <div ref={scrollRef} className="max-h-[72dvh] overflow-auto overscroll-contain bg-canvas/60">
           <PlanCanvas
             plan={plan} booths={booths} scale={scale} selectedId={selectedId} isMatch={isMatch}
             showFlow={showFlow} showFootfall={showFootfall} onSelect={setSelectedId}
@@ -195,9 +197,11 @@ function Legend({ showFootfall, hasZones }: { showFootfall: boolean; hasZones: b
       {showFootfall && (
         <span className="flex items-center gap-1.5">
           {t('plan.legend.footfallLow')}
-          <span className="inline-block size-3 rounded-chip bg-accent opacity-[0.07]" />
-          <span className="inline-block size-3 rounded-chip bg-accent opacity-20" />
-          <span className="inline-block size-3 rounded-chip bg-accent opacity-40" />
+          <span className="flex h-3 w-24 overflow-hidden rounded-chip" aria-hidden>
+            {[0.05, 0.15, 0.28, 0.44, 0.62, 0.85].map((o) => (
+              <span key={o} className="h-full flex-1 bg-accent" style={{ opacity: o }} />
+            ))}
+          </span>
           {t('plan.legend.footfallHigh')}
         </span>
       )}

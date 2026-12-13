@@ -315,7 +315,7 @@ const springRows = LAYOUT.booths.map((b) => {
     zone_id: zoneIds[b.zoneKey], number: b.number, label: b.label, x: b.x, y: b.y, width: b.width, depth: b.depth, front_side: b.front,
     booth_type_id: zone.purpose === 'food' ? S_TYPE_FOOD : S_TYPE, tier_id: S_TIERS[b.tier], status: 'open',
     is_corner: b.isCorner, open_sides: b.openSides, neighbour_ids: b.neighbours.map((l) => springBooth[l]),
-    distances_m: b.distances, footfall: b.footfall, suggested_tier_id: S_TIERS[b.tier],
+    distances_m: b.distances, footfall: b.footfall, footfall_score: b.footfallScore, suggested_tier_id: S_TIERS[b.tier],
   }
 })
 insertBooths(springRows)
@@ -635,6 +635,29 @@ insert('public.notifications', [
   { id: id('notif'), organization_id: KHAMIS, user_id: vendorRows.find((v) => v.id === ids.vendors['clay-room']).owner_user_id, vendor_id: ids.vendors['clay-room'], channel: 'email', template: 'awarded', payload: { event: 'Khamis Spring Souq' }, status: 'sent', sent_at: '2026-12-08T10:01:00Z' },
 ])
 
+// A draft with a blank floor plan (numbers not locked): where an organizer draws from scratch (M3).
+const D_EVENT = id('event'), D_PLAN = id('plan')
+ids.events.summerDraft = D_EVENT
+ids.floorPlans = { winter: PLAN, spring: S_PLAN, summerDraft: D_PLAN, khamisDraft: K_DRAFT_PLAN }
+insert('public.events', [
+  {
+    id: D_EVENT, organization_id: LAMAH, venue_id: VENUE, name: 'Lamah Summer Nights', slug: 'summer-nights-2027',
+    description: 'Evening market in Hall B. Layout not drawn yet.',
+    starts_on: '2027-07-01', ends_on: '2027-07-03', daily_hours: { open: '18:00', close: '00:00' },
+    expected_visitors_per_day: 3000, status: 'draft', booking_mode: 'curated',
+    vat_enabled: true, vat_rate_bp: 1000, max_choices: 3, max_booths_per_vendor: 1, show_vendor_names: true,
+  },
+])
+insert('public.floor_plans', [{ id: D_PLAN, organization_id: LAMAH, venue_id: VENUE, event_id: D_EVENT, width_m: 48, depth_m: 34 }])
+insert('public.tiers', [
+  { id: id('tier'), organization_id: LAMAH, event_id: D_EVENT, name: 'Prime', price_fils: 220000, sort: 0 },
+  { id: id('tier'), organization_id: LAMAH, event_id: D_EVENT, name: 'Standard', price_fils: 160000, sort: 1 },
+  { id: id('tier'), organization_id: LAMAH, event_id: D_EVENT, name: 'Best price', price_fils: 120000, sort: 2 },
+])
+insert('public.booth_types', [
+  { id: id('type'), organization_id: LAMAH, event_id: D_EVENT, name: '3 × 3 m booth', width_m: 3, depth_m: 3, inclusions: ['1 power socket', 'Name board'], food_ready: false },
+])
+
 // Lock booth numbers on the published plans (sets each section's next free number).
 sql.push(`update public.floor_plans set published_at = '2026-12-01T06:00:00Z', numbers_locked = true where id in (${q(PLAN)}, ${q(K_PLAN)}, ${q(S_PLAN)});\n`)
 sql.push(
@@ -664,12 +687,16 @@ function snapshot(eventId) {
       vatRateBp: ev.vat_rate_bp ?? 0, applicationDeadline: ev.application_deadline ?? null,
     },
     floor: {
-      id: fp.id, width: fp.width_m, depth: fp.depth_m, areaSqm: num(fp.area_sqm), approximate: !!fp.is_approximate, numbersLocked: true,
+      id: fp.id, organizationId: ev.organization_id, width: fp.width_m, depth: fp.depth_m, areaSqm: num(fp.area_sqm),
+      approximate: !!fp.is_approximate, numbersLocked: fp.id !== D_PLAN, version: null, background: null, brief: fp.brief ?? null,
     },
     zones: (rowsOf['public.zones'] ?? []).filter((z) => z.floor_plan_id === fp.id).map((z) => ({
       id: z.id, name: z.name, purpose: z.purpose, categories: z.categories ?? [], x: z.x, y: z.y, width: z.width, depth: z.depth,
     })),
-    sections: rowsOf['public.sections'].filter((x) => x.floor_plan_id === fp.id).map((x) => ({ id: x.id, letter: x.letter, name: x.name ?? null })),
+    sections: rowsOf['public.sections'].filter((x) => x.floor_plan_id === fp.id).map((x) => ({
+      id: x.id, letter: x.letter, name: x.name ?? null, direction: x.numbering_direction ?? 'ltr', startNumber: x.start_number ?? 1,
+      prefixStyle: x.prefix_style ?? 'letter_number',
+    })),
     landmarks: rowsOf['public.landmarks'].filter((l) => l.floor_plan_id === fp.id).map((l) => ({
       id: l.id, kind: l.kind, label: l.label ?? null, x: l.x, y: l.y, width: l.width ?? 0, depth: l.depth ?? 0,
     })),
@@ -686,7 +713,7 @@ function snapshot(eventId) {
       tierId: b.tier_id ?? null, boothTypeId: b.booth_type_id ?? null,
       priceFils: b.price_override_fils ?? tiers.find((t) => t.id === b.tier_id)?.price_fils ?? null,
       isCorner: !!b.is_corner, openSides: b.open_sides ?? 1, neighbourIds: b.neighbour_ids ?? [], distances: b.distances_m ?? {},
-      footfall: b.footfall ?? null,
+      footfall: b.footfall ?? null, footfallScore: b.footfall_score ?? null, labelManual: false,
     })),
     demand,
     occupants: liveAwards.filter((a) => a.event_id === eventId).map((a) => {
@@ -698,13 +725,13 @@ function snapshot(eventId) {
   const summary = {
     id: ev.id, slug: ev.slug, orgSlug: org.slug, name: ev.name, venueName: venue.name, startsOn: ev.starts_on, endsOn: ev.ends_on,
     boothCount: booths.length, openCount: plan.booths.filter((b) => b.status === 'open').length,
-    approximate: plan.floor.approximate, areaSqm: plan.floor.areaSqm,
+    approximate: plan.floor.approximate, areaSqm: plan.floor.areaSqm, status: ev.status,
   }
   return { organizationId: ev.organization_id, summary, plan }
 }
 writeFileSync(
   path.join(ROOT, 'src/features/floor-plan/data/demo-plans.json'),
-  JSON.stringify({ generatedBy: 'scripts/gen-seed.mjs', events: [snapshot(EVENT), snapshot(S_EVENT)] }) + '\n',
+  JSON.stringify({ generatedBy: 'scripts/gen-seed.mjs', events: [snapshot(EVENT), snapshot(S_EVENT), snapshot(D_EVENT)] }) + '\n',
 )
 
 const header = `-- GENERATED by scripts/gen-seed.mjs — do not edit by hand.

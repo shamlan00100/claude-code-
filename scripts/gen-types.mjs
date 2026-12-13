@@ -59,7 +59,7 @@ const scalar = (t) => {
 const tsType = (c) => (c.category === 'A' ? `${scalar(c.elem_type)}[]` : scalar(c.type))
 const pgArgType = (s) => {
   const t = s.trim().replace(/^public\./, '')
-  if (t === 'uuid' || t === 'text') return 'string'
+  if (t === 'uuid' || t === 'text' || t.startsWith('timestamp')) return 'string'
   if (t === 'integer' || t === 'bigint' || t === 'numeric') return 'number'
   if (t === 'boolean') return 'boolean'
   if (t === 'jsonb') return 'Json'
@@ -96,8 +96,10 @@ out += `    }
 for (const f of functions) {
   const args = f.args
     ? f.args.split(',').map((a) => {
-        const [name, ...type] = a.trim().split(/\s+/)
-        return `${name}: ${pgArgType(type.join(' '))}`
+        const [name, ...rest] = a.trim().split(/\s+/)
+        const def = rest.indexOf('DEFAULT')
+        const type = def >= 0 ? rest.slice(0, def) : rest
+        return `${name}${def >= 0 ? '?' : ''}: ${pgArgType(type.join(' '))}`
       })
     : []
   let returns = 'unknown'

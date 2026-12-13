@@ -183,7 +183,7 @@ describe('function permissions', () => {
   const CALLABLE = [
     'can_edit_application', 'can_read_application', 'can_read_invoice', 'design_visible_to_org', 'event_is_public',
     'event_org', 'event_visible', 'floor_plan_visible', 'format_booth_label', 'is_my_vendor', 'is_org_member',
-    'org_is_public', 'vat_fils', 'vendor_visible_to_org',
+    'org_is_public', 'uuid_or_null', 'vat_fils', 'vendor_visible_to_org',
   ]
   it('API roles can execute only the RLS helpers in the private schema', async () => {
     const { rows } = await pool.query(`

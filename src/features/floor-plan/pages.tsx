@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, ChevronRight, Info } from 'lucide-react'
+import { ArrowLeft, ChevronRight, Info, PencilRuler } from 'lucide-react'
+import { buttonVariants } from '@/components/ui/button'
 import { formatDate } from '@/lib/dates'
 import { Card } from '@/components/ui/card'
 import { Chip } from '@/components/ui/chip'
@@ -9,6 +10,7 @@ import { PageHeader } from '@/components/layout/Placeholder'
 import { useEvents, useMyCategory, usePlan } from './data/hooks'
 import type { PlanKey } from './data/source'
 import { FloorPlanView } from './FloorPlanView'
+import { FloorPlanEditor } from './editor/FloorPlanEditor'
 import type { EventSummary, Viewer } from './types'
 
 const dateRange = (a: string, b: string) => `${formatDate(a, 'en-GB', { year: undefined })} – ${formatDate(b)}`
@@ -105,6 +107,12 @@ function PlanPage({ planKey, viewer, back }: { planKey: PlanKey; viewer: Viewer;
               <span className="tabular-nums">{t('plan.size', { width: p.floor.width, depth: p.floor.depth })}</span>
             </p>
           </div>
+          {viewer === 'org' && (
+            <Link to={`/org/events/${p.event.id}/plan/edit`} className={buttonVariants({ variant: p.booths.length ? 'secondary' : 'primary' })}>
+              <PencilRuler aria-hidden />
+              {p.booths.length ? t('editor.editLayout') : t('editor.drawLayout')}
+            </Link>
+          )}
         </div>
         {p.floor.approximate && (
           <p className="flex gap-2 rounded-control border border-accent/50 bg-accent/10 p-3 text-sm text-fg">
@@ -116,7 +124,11 @@ function PlanPage({ planKey, viewer, back }: { planKey: PlanKey; viewer: Viewer;
           </p>
         )}
       </div>
-      <FloorPlanView plan={p} viewer={viewer} myCategory={myCategory} />
+      {p.booths.length || viewer === 'vendor' ? (
+        <FloorPlanView plan={p} viewer={viewer} myCategory={myCategory} />
+      ) : (
+        <EmptyState title={t('editor.noLayoutTitle')} body={t('editor.noLayoutBody')} />
+      )}
     </div>
   )
 }
@@ -124,6 +136,16 @@ function PlanPage({ planKey, viewer, back }: { planKey: PlanKey; viewer: Viewer;
 export function VendorEventPlanPage() {
   const { org = '', event = '' } = useParams()
   return <PlanPage planKey={{ by: 'slug', orgSlug: org, slug: event }} viewer="vendor" back="/v" />
+}
+
+export function OrgPlanEditorPage() {
+  const { t } = useTranslation()
+  const { id = '' } = useParams()
+  const plan = usePlan({ by: 'id', id }, 'org')
+  if (plan.status === 'loading') return <Loading />
+  if (plan.status === 'error') return <ErrorNote />
+  if (!plan.data) return <EmptyState title={t('plan.notFound')} body="" />
+  return <FloorPlanEditor key={plan.data.floor.id} plan={plan.data} />
 }
 
 export function OrgEventPlanPage() {

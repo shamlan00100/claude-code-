@@ -324,6 +324,7 @@ export type Database = {
           footfall: Database['public']['Enums']['footfall'] | null
           suggested_tier_id: string | null
           zone_id: string | null
+          footfall_score: number | null
         }
         Insert: {
           id?: string
@@ -353,6 +354,7 @@ export type Database = {
           footfall?: Database['public']['Enums']['footfall'] | null
           suggested_tier_id?: string | null
           zone_id?: string | null
+          footfall_score?: number | null
         }
         Update: {
           id?: string
@@ -382,6 +384,7 @@ export type Database = {
           footfall?: Database['public']['Enums']['footfall'] | null
           suggested_tier_id?: string | null
           zone_id?: string | null
+          footfall_score?: number | null
         }
         Relationships: []
       }
@@ -514,6 +517,8 @@ export type Database = {
           area_sqm: number | null
           is_approximate: boolean
           brief: Json | null
+          background: Json | null
+          updated_at: string
         }
         Insert: {
           id?: string
@@ -529,6 +534,8 @@ export type Database = {
           area_sqm?: number | null
           is_approximate?: boolean
           brief?: Json | null
+          background?: Json | null
+          updated_at?: string
         }
         Update: {
           id?: string
@@ -544,6 +551,8 @@ export type Database = {
           area_sqm?: number | null
           is_approximate?: boolean
           brief?: Json | null
+          background?: Json | null
+          updated_at?: string
         }
         Relationships: []
       }
@@ -1091,6 +1100,22 @@ export type Database = {
       booth_occupants: {
         Args: { p_event: string }
         Returns: { booth_id: string | null; category: string | null; business_name: string | null }[]
+      }
+      derive_booth_attributes: {
+        Args: { p_plan: string }
+        Returns: number
+      }
+      lock_booth_numbers: {
+        Args: { p_plan: string }
+        Returns: string
+      }
+      renumber_booths: {
+        Args: { p_plan: string }
+        Returns: number
+      }
+      save_floor_plan: {
+        Args: { p_plan: string; p_layout: Json; p_expected_version?: string }
+        Returns: Json
       }
     }
     Enums: {

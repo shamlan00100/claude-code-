@@ -10,6 +10,8 @@
  * faces the entrance.
  */
 
+import { boothHeat, footfallField } from './footfall.ts'
+
 export type Side = 'n' | 'e' | 's' | 'w'
 export type BandRow = 'back' | 'middle' | 'front'
 export type BandCol = 'left' | 'centre' | 'right'
@@ -81,6 +83,8 @@ export interface DerivedAttributes {
   /** Walking distance (Manhattan, metres) to each landmark kind present. */
   distances: Record<string, number>
   footfall: Footfall
+  /** 0..1 from the walking field; null when the hall size was not given. */
+  footfallScore: number | null
   tier: TierKey
 }
 
@@ -390,12 +394,12 @@ export function generateLayout(brief: Brief): Layout {
     ordered.forEach((b, n) => {
       booths.push({
         ...b, zoneKey: p.zone.key, letter: p.zone.letter as string, number: n + 1, label: `${p.zone.letter}${n + 1}`,
-        isCorner: false, openSides: 1, neighbours: [], distances: {}, footfall: 'low', tier: 'standard',
+        isCorner: false, openSides: 1, neighbours: [], distances: {}, footfall: 'low', footfallScore: null, tier: 'standard',
       })
     })
   })
 
-  const derived = deriveAttributes(booths, landmarks)
+  const derived = deriveAttributes(booths, landmarks, dims)
   booths.forEach((b, i) => Object.assign(b, derived[i]))
 
   return {
@@ -411,6 +415,17 @@ function labelFor(kind: string): string {
   return names[kind] ?? kind
 }
 
+function coveredSides(b: Rect, neighbours: Rect[]): Set<Side> {
+  const covered = new Set<Side>()
+  for (const o of neighbours) {
+    if (Math.abs(o.x + o.width - b.x) < EPS) covered.add('w')
+    else if (Math.abs(b.x + b.width - o.x) < EPS) covered.add('e')
+    else if (Math.abs(o.y + o.depth - b.y) < EPS) covered.add('n')
+    else covered.add('s')
+  }
+  return covered
+}
+
 const centre = (r: Rect) => ({ x: r.x + r.width / 2, y: r.y + r.depth / 2 })
 
 /**
@@ -420,6 +435,7 @@ const centre = (r: Rect) => ({ x: r.x + r.width / 2, y: r.y + r.depth / 2 })
 export function deriveAttributes(
   booths: (Rect & { label: string; front: Side })[],
   landmarks: (Rect & { kind: string })[],
+  hall?: { width: number; depth: number },
 ): DerivedAttributes[] {
   const entrance = landmarks.find((l) => l.kind === 'entrance')
   const touching = (a: Rect, b: Rect) => {
@@ -444,23 +460,35 @@ export function deriveAttributes(
   })
   const toEntrance = distances.map((d) => d.entrance ?? 0)
   const minD = Math.min(...toEntrance), maxD = Math.max(...toEntrance)
+  // With the hall size known, footfall comes from the walking field; ranked into thirds.
+  const field = hall && entrance ? footfallField(hall, booths, landmarks) : null
+  const covers = booths.map((b, i) => coveredSides(b, booths.filter((o, j) => j !== i && touching(b, o))))
+  const heats = field
+    ? booths.map((b, i) => Math.round(boothHeat(field, b, (['n', 'e', 's', 'w'] as Side[]).filter((s) => !covers[i]!.has(s))) * 1e4) / 1e4)
+    : null
+  const ranked = heats ? [...heats].sort((a, b) => b - a) : []
+  const cut = (q: number) => ranked[Math.min(ranked.length - 1, Math.floor(ranked.length * q))] ?? 0
+  const hiCut = cut(1 / 3 - 1e-9), midCut = cut(2 / 3 - 1e-9)
   return booths.map((b, i) => {
     const neighbours = booths.filter((o, j) => j !== i && touching(b, o))
-    const covered = new Set<Side>()
-    for (const o of neighbours) {
-      if (Math.abs(o.x + o.width - b.x) < EPS) covered.add('w')
-      else if (Math.abs(b.x + b.width - o.x) < EPS) covered.add('e')
-      else if (Math.abs(o.y + o.depth - b.y) < EPS) covered.add('n')
-      else covered.add('s')
-    }
+    const covered = covers[i]!
     const openSides = 4 - covered.size
     const back: Side = b.front === 'n' ? 's' : b.front === 's' ? 'n' : b.front === 'e' ? 'w' : 'e'
     // A corner is open on its front and at least one side; the back does not count.
     const sidesOpen = (['n', 'e', 's', 'w'] as Side[]).filter((s) => s !== b.front && s !== back && !covered.has(s)).length
     const isCorner = sidesOpen >= 1
-    const t = entrance && maxD > minD ? (toEntrance[i]! - minD) / (maxD - minD) : 0.5
-    const footfall: Footfall = t < 0.34 ? 'high' : t < 0.67 ? 'medium' : 'low'
+    let footfall: Footfall
+    if (heats) {
+      const h = heats[i]!
+      footfall = h >= hiCut ? 'high' : h >= midCut ? 'medium' : 'low'
+    } else {
+      const t = entrance && maxD > minD ? (toEntrance[i]! - minD) / (maxD - minD) : 0.5
+      footfall = t < 0.34 ? 'high' : t < 0.67 ? 'medium' : 'low'
+    }
     const tier: TierKey = footfall === 'high' && isCorner ? 'prime' : isCorner ? 'corner' : 'standard'
-    return { isCorner, openSides, neighbours: neighbours.map((o) => o.label), distances: distances[i]!, footfall, tier }
+    return {
+      isCorner, openSides, neighbours: neighbours.map((o) => o.label), distances: distances[i]!, footfall,
+      footfallScore: heats ? heats[i]! : null, tier,
+    }
   })
 }

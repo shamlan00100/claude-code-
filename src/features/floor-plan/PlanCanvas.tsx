@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { formatFils } from '@/lib/money'
 import { cn } from '@/lib/utils'
 import type { Side } from './layout/engine'
+import { footfallField } from './layout/footfall'
 import { flowPaths, initials, type BoothView } from './plan-logic'
 import type { PlanData } from './types'
 
@@ -29,6 +30,27 @@ function frontEdge(b: { x: number; y: number; width: number; depth: number }, si
   return { x1: b.x + inset, y1: b.y + inset, x2: b.x + inset, y2: b.y + b.depth - inset }
 }
 
+const HEAT_LEVELS = 9
+
+/** The footfall field as merged horizontal runs of equal heat band, ready to draw. */
+function heatRuns(plan: PlanData) {
+  const f = footfallField(plan.floor, plan.booths, plan.landmarks)
+  const runs: { x: number; y: number; w: number; level: number }[] = []
+  for (let r = 0; r < f.rows; r++) {
+    let start = 0, level = -1
+    for (let c = 0; c <= f.cols; c++) {
+      const v = c < f.cols ? f.values[r * f.cols + c]! : -1
+      const l = v < 0 ? -1 : Math.min(HEAT_LEVELS - 1, Math.floor(v * HEAT_LEVELS))
+      if (l !== level) {
+        if (level >= 0) runs.push({ x: start * f.res, y: r * f.res, w: (c - start) * f.res, level })
+        start = c
+        level = l
+      }
+    }
+  }
+  return { runs, res: f.res }
+}
+
 const shortPrice = (fils: number) => String(Math.round(fils / 1000))
 
 /** The hall drawn in metres. Booths are real buttons for keyboard and screen-reader users. */
@@ -37,6 +59,7 @@ export const PlanCanvas = memo(function PlanCanvas({
 }: PlanCanvasProps) {
   const { t } = useTranslation()
   const { width: W, depth: D } = plan.floor
+  const heat = useMemo(() => (showFootfall ? heatRuns(plan) : null), [showFootfall, plan])
   const paths = useMemo(() => (showFlow ? flowPaths(plan.landmarks, plan.booths, W, D) : []), [showFlow, plan, W, D])
   // Zone names go top-left, else bottom-left, else top-right: wherever no booth or landmark sits.
   const zoneLabels = useMemo(
@@ -86,6 +109,9 @@ export const PlanCanvas = memo(function PlanCanvas({
       className="block select-none font-sans"
     >
       <defs>
+        <filter id="heat-blur" x={-PAD} y={-PAD} width={W + 2 * PAD} height={D + 2 * PAD} filterUnits="userSpaceOnUse">
+          <feGaussianBlur stdDeviation={0.45} />
+        </filter>
         <marker id="flow-arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto">
           <path d="M0 0L10 5L0 10z" className="fill-primary" />
         </marker>
@@ -109,16 +135,14 @@ export const PlanCanvas = memo(function PlanCanvas({
         </g>
       ))}
 
-      {/* Footfall heat, behind booths */}
-      {showFootfall &&
-        booths.map((b) =>
-          b.footfall ? (
-            <rect
-              key={`h-${b.id}`} aria-hidden x={b.x - 0.6} y={b.y - 0.6} width={b.width + 1.2} height={b.depth + 1.2} rx={0.8}
-              className={cn('fill-accent', b.footfall === 'high' ? 'opacity-40' : b.footfall === 'medium' ? 'opacity-20' : 'opacity-[0.07]')}
-            />
-          ) : null,
-        )}
+      {/* Footfall heat over the whole walkable floor, behind booths */}
+      {heat && (
+        <g aria-hidden filter="url(#heat-blur)" className="fill-accent">
+          {heat.runs.map((r, i) => (
+            <rect key={i} x={r.x} y={r.y} width={r.w} height={heat.res + 0.02} opacity={0.05 + Math.pow(r.level / (HEAT_LEVELS - 1), 1.3) * 0.8} />
+          ))}
+        </g>
+      )}
 
       {/* Landmarks */}
       {plan.landmarks.map((l) => {

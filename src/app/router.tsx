@@ -8,7 +8,7 @@ import { OrgShell } from '@/features/org/OrgShell'
 import { VendorShell } from '@/features/vendor/VendorShell'
 import { OrgAwardDeskPage, OrgFloorPlansPage, OrgInvoicesPage, OrgSettingsPage } from '@/features/org/pages'
 import { VendorInvoicesPage, VendorProfilePage, VendorRequestsPage } from '@/features/vendor/pages'
-import { OrgEventPlanPage, OrgEventsPage, VendorEventPlanPage, VendorEventsPage } from '@/features/floor-plan/pages'
+import { OrgEventPlanPage, OrgEventsPage, OrgPlanEditorPage, VendorEventPlanPage, VendorEventsPage } from '@/features/floor-plan/pages'
 
 export const routes: RouteObject[] = [
   { path: '/', element: <LandingPage /> },
@@ -25,6 +25,7 @@ export const routes: RouteObject[] = [
     children: [
       { index: true, element: <OrgEventsPage /> },
       { path: 'events/:id/plan', element: <OrgEventPlanPage /> },
+      { path: 'events/:id/plan/edit', element: <OrgPlanEditorPage /> },
       { path: 'floor-plans', element: <OrgFloorPlansPage /> },
       { path: 'award-desk', element: <OrgAwardDeskPage /> },
       { path: 'invoices', element: <OrgInvoicesPage /> },
