@@ -6,6 +6,8 @@ const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
 
 export type DB = SupabaseClient<Database>
 
-/** Null when the app runs without a backend configured. */
+const preview = import.meta.env.VITE_PREVIEW === 'true'
+
+/** Null when the app runs without a backend configured, and always in the static preview build. */
 export const supabase: DB | null =
-  url && anonKey ? createClient<Database>(url, anonKey, { auth: { persistSession: true, autoRefreshToken: true } }) : null
+  url && anonKey && !preview ? createClient<Database>(url, anonKey, { auth: { persistSession: true, autoRefreshToken: true } }) : null

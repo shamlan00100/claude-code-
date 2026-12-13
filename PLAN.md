@@ -107,12 +107,21 @@ Each milestone ends with a working, demoable app. Don't start the next until the
   - Supabase TypeScript types are generated from the local database by `scripts/gen-types.mjs` (`npm run db:types`).
   - The product is not called "Lamah". Working name "Booths", one string in `en.json`; "Lamah Events" is only a sample organizer.
 
-### M3 — Floor plan editor (organizer)
+### M3 — Floor plan editor (organizer) ✅ (acceptance timing pending)
 - Upload venue plan (image/PDF), set scale by two points + real distance.
 - Tools: Row, Island (back-to-back), Single; snap to 0.5 m; landmarks drag-and-drop.
 - Sections lettered automatically; numbering settings (start, direction, prefix); renumber until publish, then lock.
 - `derive_booth_attributes(floor_plan_id)` computes corner, neighbours, facing, distances, footfall score and suggested tier, re-run on every layout change.
 - **Done when:** an organizer can draw the sample hall from a blank canvas in under 15 minutes.
+- **Status (2026-12-13):** built. 55 app tests and 357 database tests pass; screenshots in `docs/screens/m3/`. The sample hall is 1 row + 2 islands + 1 row + ~12 landmarks, i.e. a handful of drags, but the 15-minute check has not been timed with a real person yet: that is the one open acceptance item.
+- **Decisions:**
+  - The editor saves the whole layout in one call, `save_floor_plan(plan, layout, expected_version)` (security invoker, so RLS still applies). It is all-or-nothing, uses `floor_plans.updated_at` as an optimistic version (a stale save is refused, never merged), and refuses to remove a booth with requests or an award.
+  - Numbering (`renumber_booths`) and attributes (`derive_booth_attributes`) run in SQL on every save and mirror the TypeScript rules exactly (tests compare them). Before publish, booths renumber freely; `lock_booth_numbers` locks them for good and new booths then take the next free number in their section.
+  - The footfall score is computed in the browser from the heat field and sent with the layout; the database ranks it into thirds. The viewer's footfall layer is a heat map over aisles and walkways, and plans open fitted to the screen.
+  - Venue drawings (image or PDF via pdf.js, first page) go to a private `venue-plans` storage bucket, one folder per organization; scale is set by marking a known distance.
+  - Seed adds an unpublished draft, "Lamah Summer Nights", with no layout, so the blank-canvas flow is demoable.
+  - **Hosted Supabase:** project `booths` (ref `sviwugqjxdontbjkqzfo`, ap-south-1). All 5 migrations applied; sample data loaded through the Supabase connector (this container cannot reach supabase.co directly) and checked against the local database (same counts and invoice totals). Security advisor: the only warnings are `booth_demand` / `booth_occupants` being callable by anon, which is intended (counts and categories only, guarded by event visibility) and an info note that `private.invoice_sequences` has no policies (intended: no direct access). The app reads the URL and publishable key from `.env` (not committed; see `.env.example`). Unit tests and the static preview ignore it and use the demo data.
+  - Still to do in the Supabase dashboard (owner): email OTP template using `{{ .Token }}`, and an SMS provider for phone codes.
 
 ### M4 — Event setup wizard
 - 7 steps: basics, floor plan, booth types + tiers + add-ons, categories + caps + clash rule, application form + documents, payments (deposit %, windows, VAT, refund policy), review + publish.
@@ -214,4 +223,4 @@ Short version for buttons and downloads: *"Concept image for reference only. Not
 - [ ] SMS / WhatsApp provider for phone sign-in codes
 - [ ] Vendor names on the map before the event: shown to other vendors, or only after
 - [ ] Default booking mode, and the standard refund and cancellation terms
-- [ ] Floor plan editor: freeform (M3 as written) or a simpler grid editor first
+- [x] Floor plan editor: freeform tools (Row, Island, Single, Zone) plus "start from a brief", decided 2026-12-13
