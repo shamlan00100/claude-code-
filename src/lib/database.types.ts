@@ -953,6 +953,8 @@ export type Database = {
           verified_at: string | null
           verified_by: string | null
           created_at: string
+          file_name: string | null
+          updated_at: string
         }
         Insert: {
           id?: string
@@ -963,6 +965,8 @@ export type Database = {
           verified_at?: string | null
           verified_by?: string | null
           created_at?: string
+          file_name?: string | null
+          updated_at?: string
         }
         Update: {
           id?: string
@@ -973,6 +977,8 @@ export type Database = {
           verified_at?: string | null
           verified_by?: string | null
           created_at?: string
+          file_name?: string | null
+          updated_at?: string
         }
         Relationships: []
       }
@@ -991,6 +997,10 @@ export type Database = {
           cr_number: string | null
           rating: number | null
           created_at: string
+          contact_name: string | null
+          logo_cutout_auto: boolean
+          onboarded_at: string | null
+          updated_at: string
         }
         Insert: {
           id?: string
@@ -1006,6 +1016,10 @@ export type Database = {
           cr_number?: string | null
           rating?: number | null
           created_at?: string
+          contact_name?: string | null
+          logo_cutout_auto?: boolean
+          onboarded_at?: string | null
+          updated_at?: string
         }
         Update: {
           id?: string
@@ -1021,6 +1035,10 @@ export type Database = {
           cr_number?: string | null
           rating?: number | null
           created_at?: string
+          contact_name?: string | null
+          logo_cutout_auto?: boolean
+          onboarded_at?: string | null
+          updated_at?: string
         }
         Relationships: []
       }
@@ -1151,6 +1169,10 @@ export type Database = {
       save_floor_plan: {
         Args: { p_plan: string; p_layout: Json; p_expected_version?: string }
         Returns: Json
+      }
+      verify_vendor_document: {
+        Args: { p_document: string; p_verified?: boolean }
+        Returns: string
       }
     }
     Enums: {

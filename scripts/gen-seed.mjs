@@ -343,6 +343,7 @@ const vendor = (key, name, category, extra = {}) => {
     id: vid, owner_user_id: uid, business_name: name, category,
     description: extra.description ?? null, instagram: extra.instagram ?? null,
     brand_colours: extra.colours ?? [], rating: extra.rating ?? null, cr_number: extra.cr ?? null,
+    contact_name: extra.contact ?? null, onboarded_at: '2026-11-01T08:00:00Z',
   })
   return vid
 }
@@ -378,10 +379,10 @@ insert('public.vendors', vendorRows)
 // users must exist before vendors/org_members — emitted at the top at the end.
 
 insert('public.vendor_documents', [
-  { id: id('doc'), vendor_id: ids.vendors['qahwa-house'], doc_type: 'cr', file_path: 'vendor-docs/qahwa-house/cr.pdf', expires_on: '2027-06-30' },
-  { id: id('doc'), vendor_id: ids.vendors['qahwa-house'], doc_type: 'food_licence', file_path: 'vendor-docs/qahwa-house/food-licence.pdf', expires_on: '2027-01-31' },
-  { id: id('doc'), vendor_id: ids.vendors['brew-973'], doc_type: 'cr', file_path: 'vendor-docs/brew-973/cr.pdf', expires_on: '2027-03-31', verified_at: '2026-12-03T08:00:00Z', verified_by: ids.users.yousif },
-  { id: id('doc'), vendor_id: ids.vendors['machboos-bar'], doc_type: 'food_licence', file_path: 'vendor-docs/machboos-bar/food-licence.pdf', expires_on: '2026-12-31' },
+  { id: id('doc'), vendor_id: ids.vendors['qahwa-house'], doc_type: 'cr', file_name: 'CR certificate.pdf', file_path: `${ids.vendors['qahwa-house']}/docs/cr.pdf`, expires_on: '2027-06-30' },
+  { id: id('doc'), vendor_id: ids.vendors['qahwa-house'], doc_type: 'food_licence', file_name: 'Food licence.pdf', file_path: `${ids.vendors['qahwa-house']}/docs/food-licence.pdf`, expires_on: '2027-01-31' },
+  { id: id('doc'), vendor_id: ids.vendors['brew-973'], doc_type: 'cr', file_name: 'CR.pdf', file_path: `${ids.vendors['brew-973']}/docs/cr.pdf`, expires_on: '2027-03-31', verified_at: '2026-12-03T08:00:00Z', verified_by: ids.users.yousif },
+  { id: id('doc'), vendor_id: ids.vendors['machboos-bar'], doc_type: 'food_licence', file_name: 'Food licence.pdf', file_path: `${ids.vendors['machboos-bar']}/docs/food-licence.pdf`, expires_on: '2026-12-31' },
 ])
 
 // ───────── applications, awards, invoices ─────────
