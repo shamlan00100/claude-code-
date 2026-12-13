@@ -18,7 +18,7 @@ async function fails(q: Q, text: string, params: unknown[], error: RegExp) {
 }
 
 const newProfile = (q: Q, over: Record<string, unknown> = {}) => {
-  const p = { business_name: '  Fig & Oud  ', category: 'Perfume', instagram: '@FigAndOud', brand_colours: ['#1F3A2E', '#c9a66b'], ...over }
+  const p: Record<string, unknown> = { business_name: '  Fig & Oud  ', category: 'Perfume', instagram: '@FigAndOud', brand_colours: ['#1F3A2E', '#c9a66b'], ...over }
   return one(
     q,
     `insert into vendors (owner_user_id, business_name, category, instagram, brand_colours, rating)

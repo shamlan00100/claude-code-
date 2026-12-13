@@ -33,4 +33,6 @@ export default tseslint.config(
       ],
     },
   },
+  // Tests hold data (vendors' own brand colours), not styling.
+  { files: ['tests/**/*.ts', '**/*.test.{ts,tsx}'], rules: { 'no-restricted-syntax': 'off' } },
 )
