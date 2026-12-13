@@ -88,6 +88,7 @@ export type Database = {
           submitted_at: string | null
           created_at: string
           updated_at: string
+          withdrawn_at: string | null
         }
         Insert: {
           id?: string
@@ -100,6 +101,7 @@ export type Database = {
           submitted_at?: string | null
           created_at?: string
           updated_at?: string
+          withdrawn_at?: string | null
         }
         Update: {
           id?: string
@@ -112,6 +114,7 @@ export type Database = {
           submitted_at?: string | null
           created_at?: string
           updated_at?: string
+          withdrawn_at?: string | null
         }
         Relationships: []
       }
@@ -1126,6 +1129,10 @@ export type Database = {
     }
     Views: { [_ in never]: never }
     Functions: {
+      accept_invite: {
+        Args: { p_token: string }
+        Returns: Json
+      }
       apply_suggested_tiers: {
         Args: { p_event: string }
         Returns: number
@@ -1133,6 +1140,10 @@ export type Database = {
       booth_demand: {
         Args: { p_event: string }
         Returns: { booth_id: string | null; requests: number }[]
+      }
+      booth_holds: {
+        Args: { p_event: string }
+        Returns: { booth_id: string | null; held_until: string | null; mine: boolean }[]
       }
       booth_occupants: {
         Args: { p_event: string }
@@ -1150,6 +1161,10 @@ export type Database = {
         Args: { p_event: string }
         Returns: { code: string | null; n: number }[]
       }
+      hold_booth: {
+        Args: { p_booth: string }
+        Returns: Json
+      }
       lock_booth_numbers: {
         Args: { p_plan: string }
         Returns: string
@@ -1157,6 +1172,10 @@ export type Database = {
       publish_event: {
         Args: { p_event: string }
         Returns: Json
+      }
+      release_hold: {
+        Args: { p_booth: string }
+        Returns: unknown
       }
       renumber_booths: {
         Args: { p_plan: string }
@@ -1170,9 +1189,17 @@ export type Database = {
         Args: { p_plan: string; p_layout: Json; p_expected_version?: string }
         Returns: Json
       }
+      submit_application: {
+        Args: { p_event: string; p_choices: unknown; p_addons?: Json; p_answers?: Json; p_expected_version?: string }
+        Returns: Json
+      }
       verify_vendor_document: {
         Args: { p_document: string; p_verified?: boolean }
         Returns: string
+      }
+      withdraw_application: {
+        Args: { p_application: string }
+        Returns: Json
       }
     }
     Enums: {

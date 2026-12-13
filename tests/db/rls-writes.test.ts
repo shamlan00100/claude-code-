@@ -68,47 +68,26 @@ describe('vendor profiles', () => {
 })
 
 describe('applications', () => {
-  it('a vendor applies to a published event but not to a draft one', async () => {
-    await tx(async ({ q, as }) => {
-      await as(actors.brew)
-      await q(`insert into applications (organization_id, event_id, vendor_id, status) values ($1, $2, $3, 'submitted')`, [
-        KHAMIS,
-        ids.events.khamisSpring,
-        BREW,
-      ])
-    })
+  it('vendors cannot insert or edit requests directly (M6: submit_application only)', async () => {
     expect(
       await failsAs(actors.brew, `insert into applications (organization_id, event_id, vendor_id, status) values ($1, $2, $3, 'submitted')`, [
         KHAMIS,
-        KHAMIS_DRAFT,
-        BREW,
-      ]),
-    ).toMatch(RLS)
-  })
-
-  it('a vendor cannot apply as someone else or award themselves', async () => {
-    expect(
-      await failsAs(actors.qahwa, `insert into applications (organization_id, event_id, vendor_id, status) values ($1, $2, $3, 'submitted')`, [
-        KHAMIS,
         ids.events.khamisSpring,
         BREW,
       ]),
     ).toMatch(RLS)
-    expect(await failsAs(actors.qahwa, `update applications set status = 'awarded' where id = $1`, [DEMO_APP])).toMatch(RLS)
+    expect(
+      await failsAs(actors.qahwa, `insert into applications (organization_id, event_id, vendor_id, status) values ($1, $2, $3, 'submitted')`, [
+        KHAMIS,
+        KHAMIS_DRAFT,
+        QAHWA,
+      ]),
+    ).toMatch(RLS)
+    expect(await queryAs(actors.qahwa, `update applications set status = 'awarded' where id = $1 returning id`, [DEMO_APP])).toHaveLength(0)
   })
 
-  it('a vendor edits ranked choices while the request is open', async () => {
-    await tx(async ({ q, as }) => {
-      await as(actors.qahwa)
-      const r = await q(`delete from application_choices where application_id = $1 and rank = 3 returning id`, [DEMO_APP])
-      expect(r.rowCount).toBe(1)
-      await q(`insert into application_choices (application_id, booth_id, rank) values ($1, $2, 3)`, [DEMO_APP, ids.booths.F8])
-    })
-  })
-
-  it('a vendor cannot change choices once awarded, or mark a choice awarded', async () => {
-    const brewApp = (await queryAs(actors.brew, `select id from applications where event_id = $1`, [WINTER]))[0].id
-    expect(await queryAs(actors.brew, `delete from application_choices where application_id = $1 returning id`, [brewApp])).toHaveLength(0)
+  it('a vendor cannot change choices or mark a choice awarded', async () => {
+    expect(await queryAs(actors.qahwa, `delete from application_choices where application_id = $1 returning id`, [DEMO_APP])).toHaveLength(0)
     expect(
       await failsAs(actors.qahwa, `insert into application_choices (application_id, booth_id, rank, state) values ($1, $2, 4, 'awarded')`, [
         DEMO_APP,
