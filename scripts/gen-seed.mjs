@@ -674,8 +674,16 @@ const DESIGN = id('design')
 ids.design = DESIGN
 insert('public.booth_designs', [
   {
-    id: DESIGN, vendor_id: ids.vendors['brew-973'], event_id: EVENT, booth_id: ids.booths.D2, name: 'Brew 973 · D2', version: 2,
-    config: { schema: 1, preset: 'coffee', walls: 'fluted-plaster', floor: 'travertine', counter: 'L', lighting: 'warm-gallery', modules: [] },
+    id: DESIGN, vendor_id: ids.vendors['brew-973'], event_id: EVENT, booth_id: ids.booths.D2, name: 'Brew 973 · D2',
+    config: {
+      schemaVersion: 1, preset: 'coffee', walls: 'fluted-plaster', floor: 'travertine', accent: 'oak', mood: 'warm-gallery',
+      logo: { fascia: true, backWall: true },
+      modules: [
+        { id: 'coffee-0', kind: 'counter-l', x: 0.25, z: 0.125, rot: 0 },
+        { id: 'coffee-1', kind: 'shelving', x: 0, z: -0.8, rot: 0 },
+        { id: 'coffee-3', kind: 'plant', x: -1.25, z: -0.75, rot: 0 },
+      ],
+    },
   },
 ])
 insert('public.booth_renders', [

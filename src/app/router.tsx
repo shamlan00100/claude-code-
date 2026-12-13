@@ -16,6 +16,7 @@ import { NewEventPage } from '@/features/event-setup/NewEventPage'
 import { PublicEventPage } from '@/features/event-setup/PublicEventPage'
 import { SetupWizardPage } from '@/features/event-setup/SetupWizard'
 import { OrgEventPlanPage, OrgEventsPage, OrgFloorPlansPage, OrgPlanEditorPage, VendorEventsPage } from '@/features/floor-plan/pages'
+import { DesignerPage } from '@/features/booth-designer/DesignerPage'
 import { InvitePage, MyRequestsPage, RequestPage, VendorEventPlanPage } from '@/features/booking/pages'
 
 export const routes: RouteObject[] = [
@@ -68,6 +69,7 @@ export const routes: RouteObject[] = [
           { path: 'events/:org/:event/request', element: <RequestPage /> },
           { path: 'invite/:token', element: <InvitePage /> },
           { path: 'requests', element: <MyRequestsPage /> },
+          { path: 'design/:org/:event/:booth', element: <DesignerPage /> },
           { path: 'invoices', element: <VendorInvoicesPage /> },
           { path: 'invoices/:id', element: <VendorInvoicePage /> },
           { path: 'profile', element: <VendorProfilePage /> },

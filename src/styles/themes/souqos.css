@@ -78,6 +78,22 @@
   --ds-booth-selected-fg: var(--palette-ink-950);
   --ds-booth-front: var(--palette-ink-950);
 
+  /* 3D booth materials (muted PBR base colours; the same in light and dark) */
+  --ds-mat-oak: #b08a62;
+  --ds-mat-walnut: #6b4b36;
+  --ds-mat-travertine: #ddd2c0;
+  --ds-mat-plaster: #ece8e1;
+  --ds-mat-fluted: #e4ddd2;
+  --ds-mat-linen: #d9d1c3;
+  --ds-mat-concrete: #b9b6b0;
+  --ds-mat-brass: #b39256;
+  --ds-mat-black: #2a2a2a;
+  --ds-mat-glass: #dfe7ea;
+  --ds-mat-leaf: #6f7d5c;
+  --ds-mat-hall: #cfd3d8;
+  --ds-mat-warm-light: #ffe2bd;
+  --ds-mat-cool-light: #f4f7ff;
+
   /* Type */
   --ds-font-brand: 'Plus Jakarta Sans', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
   --ds-font-display: 'Plus Jakarta Sans', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;

@@ -150,3 +150,4 @@ export const formatCountdown = (seconds: number) => `${Math.floor(seconds / 60)}
 
 export const requestPath = (orgSlug: string, slug: string) => `/v/events/${orgSlug}/${slug}/request`
 export const planPath = (orgSlug: string, slug: string) => `/v/events/${orgSlug}/${slug}`
+export const designPath = (orgSlug: string, slug: string, label: string) => `/v/design/${orgSlug}/${slug}/${encodeURIComponent(label)}`

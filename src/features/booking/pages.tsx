@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { ArrowDown, ArrowLeft, ArrowUp, CheckCircle2, Minus, Plus, X } from 'lucide-react'
+import { ArrowDown, ArrowLeft, ArrowUp, Box, CheckCircle2, Minus, Plus, X } from 'lucide-react'
 import { formatFils } from '@/lib/money'
 import { formatDate, formatDateTime } from '@/lib/dates'
 import { cn } from '@/lib/utils'
@@ -23,7 +23,7 @@ import { useVendorDocuments } from '@/features/onboarding/hooks'
 import { DocumentsEditor, docLabel } from '@/features/onboarding/components'
 import { HoldTimer, RequestAction, RequestBar, StatusChip, Tracker } from './components'
 import { useBookingSource, useBookingTerms, useDraft, useErrorText, useHolds, useMyRequest, useMyRequests } from './hooks'
-import { answerProblems, cleanAnswers, closedReason, draftProblems, estimate, isEditable, MAX_ADDON_QTY, missingDocuments, moveChoice, planPath, requestPath, toggleChoice } from './logic'
+import { answerProblems, cleanAnswers, closedReason, draftProblems, estimate, isEditable, MAX_ADDON_QTY, missingDocuments, moveChoice, designPath, planPath, requestPath, toggleChoice } from './logic'
 import { BookingError, type BookingTerms, type MyRequest, type RequestDraft } from './types'
 
 /* ───────────────────────── Floor plan with booking ───────────────────────── */
@@ -100,12 +100,18 @@ function BookingPlan({ plan, myCategory }: { plan: PlanData; myCategory: string 
         renderAction={
           t0
             ? (b) => (
-                <RequestAction
-                  booth={b} terms={t0} request={req} choices={choices} busy={busy} error={error}
-                  heldByMe={holds.some((h) => h.mine && h.boothId === b.id)}
-                  onToggle={(id) => setDraft({ ...draft, choices: toggleChoice(choices, id, t0.maxChoices) })}
-                  onHold={hold}
-                />
+                <>
+                  <RequestAction
+                    booth={b} terms={t0} request={req} choices={choices} busy={busy} error={error}
+                    heldByMe={holds.some((h) => h.mine && h.boothId === b.id)}
+                    onToggle={(id) => setDraft({ ...draft, choices: toggleChoice(choices, id, t0.maxChoices) })}
+                    onHold={hold}
+                  />
+                  <Link to={designPath(t0.orgSlug, t0.slug, b.label)} className={buttonVariants({ variant: 'secondary', className: 'w-full' })}>
+                    <Box aria-hidden />
+                    {req?.choices.some((c) => c.boothId === b.id && c.state === 'awarded') ? t('designer.designMine') : t('designer.preview3d')}
+                  </Link>
+                </>
               )
             : undefined
         }
@@ -531,6 +537,14 @@ function RequestCard({ r, onChanged }: { r: MyRequest; onChanged: () => void }) 
           </li>
         ))}
       </ol>
+      {r.choices
+        .filter((c) => c.state === 'awarded')
+        .map((c) => (
+          <Link key={c.boothId} to={designPath(r.orgSlug, r.slug, c.label)} className={buttonVariants({ variant: 'primary', className: 'w-full sm:w-fit' })}>
+            <Box aria-hidden />
+            {t('designer.designBooth', { label: c.label })}
+          </Link>
+        ))}
       {r.deadline && canEdit && <p className="text-xs text-fg-muted">{t('booking.list.editUntil', { date: formatDateTime(r.deadline) })}</p>}
       {error && <p role="alert" className="text-sm text-danger">{error}</p>}
       {confirming ? (

@@ -202,7 +202,7 @@ Each milestone ends with a working, demoable app. Don't start the next until the
   - **Settings tab built** (it was a placeholder labelled M4): business details, invoice prefix, bank details, footer and payments mode.
   - **Preview:** the scheduled job doesn't run, so an unpaid deposit shows Overdue instead of expiring.
 
-### M9 — 3D booth designer (vendor)
+### M9 — 3D booth designer (vendor) ✅
 - **Purpose: design and procurement only.** It helps the vendor picture the booth and gives contractors and suppliers something to quote from. It is **not** a virtual booth or online shop: no product listings, no online purchases, no virtual walkthrough for shoppers.
 - Opens from an awarded booth (or any booth as a preview before applying).
 - **Shell built from booth data:** width × depth, open sides (inline 1, corner 2, island end 3), front side, wall height 2.5 m, fascia.
@@ -212,6 +212,18 @@ Each milestone ends with a working, demoable app. Don't start the next until the
 - Real-time lighting: soft environment map, contact shadows, warm key light. Target 60fps on a mid-range phone.
 - Saves as `booth_designs.config` (JSON), versioned.
 - **Done when:** a vendor can go from preset to "their" booth in under 2 minutes on a phone.
+- **Status (2026-12-14):** done. 128 app tests and 452 database tests pass; screenshots in `docs/screens/m9/` (vendor at 390px in light and dark, one at 1440px). In a 390px browser run the vendor opens booth A3 from the floor plan, gets the Coffee style from their category, changes walls and accent, adds and rotates a piece and saves: about 17 seconds scripted, so well inside 2 minutes by hand. Reloading brings the saved design back. A person still needs to try it on a real mid-range phone to confirm the frame rate.
+- **Decisions:**
+  - **One design per vendor per booth.** The designer opens it, edits it and saves it (`booth_designs`, unique on vendor and booth). Saving sends the version it started from: a save from another tab or phone is refused, never overwritten, and the vendor can load the latest.
+  - **Any booth of a published event can be designed**, as a preview before applying. The page says Preview or Your booth (awarded). Entry points: "Preview in 3D" in the booth panel, "Design booth A3" on an awarded request.
+  - **Config (`schemaVersion: 1`)**, checked with zod on load and save: preset, walls, floor, accent, lighting mood, logo on fascia and/or back wall, and up to 40 pieces (kind, x, z, rotation). The database checks the outline too (object, number version, modules array of at most 60, 32 KB) and fixes the event from the booth.
+  - **The shell comes from the floor plan.** Width runs along the front; a side gets a 2.5 m wall where it touches another booth or the hall edge, never at the front. Fascia 0.45 m with the booth number plate.
+  - **Ten pieces** (straight, L and island counter, shelving, clothes rail, mannequin, display case, table, stool, plant) with fixed contractor sizes. They snap to a 25 cm grid, stay inside the booth and turn 90°. Overlaps are allowed but flagged.
+  - **Seven category styles plus an empty booth**, laid out as fractions of the booth so they fit 2 × 2 m to 6 × 3 m; what doesn't fit is left out. Vendor categories map to styles (Perfume → Beauty & perfume, Books → Kids, and so on).
+  - **Materials are drawn in the browser** (no texture or HDR downloads): oak, walnut, travertine, plaster, fluted plaster, linen, concrete, brass, matte black, and the vendor's first brand colour, softened, as an accent. Their base colours are `--ds-mat-*` in the theme file.
+  - **The logo is the vendor's uploaded file** (the cut-out if there is one), placed as it is. Without a logo the business name is written on the fascia.
+  - **Performance:** three.js loads only when the designer opens (272 KB gzipped). The scene draws only when something changes, light comes from a small built-in environment plus downlights, and shadows are contact shadows, not shadow maps.
+  - **Spec tab for contractors:** booth size, walls, fascia, finishes and a list of pieces with sizes. "Download image" saves the view with a band carrying the reference-only note.
 
 ### M10 — AI render
 - "Render" captures the 3D view (PNG) and sends it, plus a prompt built from the design config, to an Edge Function → image model with the capture as the reference image.

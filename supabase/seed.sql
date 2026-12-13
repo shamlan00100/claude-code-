@@ -681,8 +681,8 @@ insert into public.audit_log (organization_id, actor_user_id, action, entity, en
   ('20000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000002', 'award', 'booth', '25000000-0000-4000-8000-000000000046', '{"label":"F6","vendor":"Rose Water Co."}'::jsonb, '2026-12-06T10:00:00Z'),
   ('20000000-0000-4000-8000-000000000002', '10000000-0000-4000-8000-000000000005', 'award', 'booth', '25000000-0000-4000-8000-000000000081', '{"label":"A1"}'::jsonb, '2026-12-08T10:00:00Z');
 
-insert into public.booth_designs (id, vendor_id, event_id, booth_id, name, version, config) values
-  ('60000000-0000-4000-8000-000000000001', '30000000-0000-4000-8000-000000000013', '22000000-0000-4000-8000-000000000001', '25000000-0000-4000-8000-000000000026', 'Brew 973 · D2', 2, '{"schema":1,"preset":"coffee","walls":"fluted-plaster","floor":"travertine","counter":"L","lighting":"warm-gallery","modules":[]}'::jsonb);
+insert into public.booth_designs (id, vendor_id, event_id, booth_id, name, config) values
+  ('60000000-0000-4000-8000-000000000001', '30000000-0000-4000-8000-000000000013', '22000000-0000-4000-8000-000000000001', '25000000-0000-4000-8000-000000000026', 'Brew 973 · D2', '{"schemaVersion":1,"preset":"coffee","walls":"fluted-plaster","floor":"travertine","accent":"oak","mood":"warm-gallery","logo":{"fascia":true,"backWall":true},"modules":[{"id":"coffee-0","kind":"counter-l","x":0.25,"z":0.125,"rot":0},{"id":"coffee-1","kind":"shelving","x":0,"z":-0.8,"rot":0},{"id":"coffee-3","kind":"plant","x":-1.25,"z":-0.75,"rot":0}]}'::jsonb);
 
 insert into public.booth_renders (id, design_id, vendor_id, event_id, user_id, model, resolution, cost_usd_micros, status, image_path) values
   ('61000000-0000-4000-8000-000000000001', '60000000-0000-4000-8000-000000000001', '30000000-0000-4000-8000-000000000013', '22000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000019', 'gemini-image', '2K', 50000, 'done', 'renders/brew-973/d2-1.png');
