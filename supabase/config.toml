@@ -1,0 +1,43 @@
+# Local Supabase stack for `npx supabase start` (Option B: standalone repo).
+project_id = "lamah-booths"
+
+[api]
+port = 54321
+schemas = ["public"]
+
+[db]
+port = 54322
+major_version = 17
+
+[auth]
+enabled = true
+site_url = "http://localhost:5173"
+additional_redirect_urls = ["http://localhost:5173"]
+jwt_expiry = 3600
+enable_signup = true
+
+# Organizers: email one-time code (no passwords).
+[auth.email]
+enable_signup = true
+enable_confirmations = false
+otp_length = 6
+otp_expiry = 600
+
+# Vendors (and organizers who prefer it): phone one-time code.
+[auth.sms]
+enable_signup = true
+enable_confirmations = true
+template = "Your Lamah Booths code is {{ .Code }}"
+max_frequency = "30s"
+
+# Fixed codes for local testing; no SMS is sent for these numbers.
+[auth.sms.test_otp]
+97336123456 = "123456"
+97336000001 = "123456"
+
+# Production SMS provider is an open decision (PLAN.md §6). Twilio shown as the placeholder.
+[auth.sms.twilio]
+enabled = false
+account_sid = ""
+message_service_sid = ""
+auth_token = "env(SUPABASE_AUTH_SMS_TWILIO_AUTH_TOKEN)"

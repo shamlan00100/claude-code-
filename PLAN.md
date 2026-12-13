@@ -1,0 +1,187 @@
+# Lamah Booths — Build Plan
+
+Booking software for mall pop-up and bazaar organizers. Organizers draw their space once; vendors pick, pay for and design their booth from a link.
+
+Reference material (read before starting):
+- Prototype (organizer award desk + vendor floor plan, requests, invoices): https://claude.ai/artifact/VaxCCVGBPECz3xxeRcBG3J
+- Build spec (event setup, floor plan, numbering, data model): https://claude.ai/artifact/XRP3h6schQBPE9ii7CdeWr
+- SaaS plan (customers, pricing, roadmap): https://claude.ai/artifact/NdQtsyaW5JzJpFFmcspRty
+
+---
+
+## 1. Stack
+
+| Layer | Choice | Why |
+|---|---|---|
+| App | Vite + React + TypeScript + Tailwind + shadcn/ui | Same stack Lovable generates, so the repo stays editable in both tools |
+| Backend | Supabase (Postgres, Auth, Storage, Edge Functions), standalone | RLS for multi-tenant data; migrations live in `supabase/migrations` |
+| 3D | three.js via @react-three/fiber + @react-three/drei | Booth designer |
+| Floor plan | SVG rendered from the `booths` table (metres → px) | Crisp, clickable, cheap; same as the prototype |
+| Payments | Payment-link gateway that supports BenefitPay + cards (decision open) | Behind a `payments` adapter so the provider can change |
+| AI renders | Server-side image API call from an Edge Function (Gemini image model) | Keys stay server-side; cost metered per vendor |
+| Messages | Email (Resend) first, WhatsApp templates later | |
+
+**Repo setup (decision):**
+- **Option A (recommended):** create the project in Lovable on Lovable Cloud, connect GitHub, clone that repo and build with Claude Code. Lovable and Claude Code both work on the same repo.
+- **Option B:** a standalone Vite + Supabase repo, with no Lovable.
+
+**Decided 2026-12-13: Option B.** Standalone Vite + Supabase repo. Schema changes are migration files in `supabase/migrations`, applied with the Supabase CLI.
+
+---
+
+## 2. Design system: "refined, warm, high-end"
+
+The UI and the 3D booths share one look: quiet luxury, never loud.
+
+| Token | Value | Use |
+|---|---|---|
+| `ivory` | #F7F3EC | Page background |
+| `stone` | #E9E2D6 | Cards on ivory, dividers |
+| `sand` | #D8CDBB | Borders, disabled |
+| `ink` | #17140F | Text, primary buttons |
+| `ink-soft` | #5C554B | Secondary text (passes 4.5:1 on ivory) |
+| `champagne` | #B8955A | Accent: selected booth, highlights, focus |
+| `oak` | #9A7452 | Secondary accent, booth wood |
+| `sage` | #6F7F6A | Success / paid |
+| `clay` | #B5543A | Warnings, overdue, clashes |
+
+- Type: **Cormorant Garamond** (display headings, 600) + **Inter** (UI and body). Numbers use `tabular-nums`.
+- Radius 14 (cards), 10 (inputs/buttons), 999 (chips). Thin 1px borders in `sand`; soft shadows only on raised panels.
+- Motion: 200–300ms ease-out; camera glides in 3D; honour `prefers-reduced-motion`.
+- Arabic-ready from day one: CSS logical properties (`ms-*`, `pe-*`), no left/right hardcoding, all strings through i18n.
+- **Booth materials rule:** the booth's materials stay muted (oak, walnut, travertine, fluted plaster, linen, brass, matte black). **The vendor's logo and brand colours are exempt**: a bright red logo appears exactly as uploaded.
+
+---
+
+## 3. Build order
+
+Each milestone ends with a working, demoable app. Don't start the next until the acceptance checks pass.
+
+### M0 — Foundations ✅
+- Repo, Tailwind theme from the tokens above, fonts, shadcn components restyled.
+- Auth: phone number + OTP for vendors; email or phone for organizers.
+- App shell with two areas: `/org/*` (organizer) and `/v/*` (vendor). Role switch if a user is both.
+- **Done when:** both shells render in the new design and sign-in works.
+- **Status (2026-12-13):** done. Both shells render at 390px and 1440px. The sign-in flows pass tests against a stand-in auth adapter, and `npm run dev` without a backend uses a dev stand-in (code 123456). Still open: a real sign-in against a Supabase project, which needs a project and an SMS provider.
+- **Decisions:** Tailwind v4 with the tokens in `@theme` (the only place hex values live). shadcn components written by hand and restyled. Fonts self-hosted via Fontsource. Organizers sign in with an email code by default (no passwords). Roles come from `org_members` / `vendors` rows (M1); the area switch shows only to users with both. ESLint blocks physical left/right utilities and raw hex in components. Bare 8-digit phone numbers are treated as Bahrain (+973).
+
+### M1 — Data model, RLS, seed data
+- Tables from the build spec: organizations, org_members, venues, landmarks, events, event_floor_plans, sections, booth_types, tiers, booths, addons, event_categories, vendors, vendor_documents, applications, application_choices, awards, invoices, invoice_lines, payments, notifications, audit_log, booth_designs, booth_renders.
+- Money stored as **integer fils** (1 BHD = 1000 fils). Timestamps in UTC, displayed in Asia/Bahrain.
+- RLS on every table (vendors see only their own rows; org members only their org).
+- Seed: the "Lamah Winter Market" sample (48 booths, 22 taken, vendors, invoices) from the prototype.
+- **Done when:** RLS tests pass for organizer A, organizer B and vendor; seed loads.
+
+### M2 — Floor plan viewer (read-only)
+- SVG plan from `booths` + `landmarks`: walls, entrance, stage, food court; booth front edge; status colours; filters; zoom; flow and footfall layers.
+- Booth detail panel: tier, price, facing, footfall, distances, neighbours, clash warning.
+- **Done when:** the seeded event looks and behaves like the prototype, in the new design.
+
+### M3 — Floor plan editor (organizer)
+- Upload venue plan (image/PDF), set scale by two points + real distance.
+- Tools: Row, Island (back-to-back), Single; snap to 0.5 m; landmarks drag-and-drop.
+- Sections lettered automatically; numbering settings (start, direction, prefix); renumber until publish, then lock.
+- `derive_booth_attributes(floor_plan_id)` computes corner, neighbours, facing, distances, footfall score and suggested tier, re-run on every layout change.
+- **Done when:** an organizer can draw the sample hall from a blank canvas in under 15 minutes.
+
+### M4 — Event setup wizard
+- 7 steps: basics, floor plan, booth types + tiers + add-ons, categories + caps + clash rule, application form + documents, payments (deposit %, windows, VAT, refund policy), review + publish.
+- Booking mode: curated / instant / invite-only. Copy from a past event.
+- **Done when:** a published event has a public link and locked booth numbers.
+
+### M5 — Vendor onboarding
+- Profile: business name, category, description, Instagram, photos, CR.
+- **Logo upload:** PNG/SVG with transparent background preferred. A JPG gets automatic background removal, with the note: *"Auto-cut may not be perfect. Upload a transparent PNG for best results."* Store the original and the cut-out.
+- Brand colours (optional, up to 3).
+- Documents with expiry dates.
+- **Done when:** a vendor can sign up from a WhatsApp link on a phone in under 3 minutes.
+
+### M6 — Vendor booking
+- Event page → floor plan → booth panel → rank up to 3 → add-ons → form questions → submit.
+- My requests: status tracker, edit until the deadline.
+- Instant mode: hold booth 10 min during checkout.
+- **Done when:** the full request flow works on a 390px-wide phone.
+
+### M7 — Award desk (organizer)
+- Contested booths first; vendor cards with history, on-time rate, rating, flags.
+- `award_booth(application_id, booth_id)` as ONE database function: checks caps, writes award, cascades others to their next choice, creates the deposit invoice. All in one transaction.
+- Waitlist, decline with reason, bulk-award uncontested first choices.
+- **Done when:** two organizers awarding the same booth at once can't both succeed.
+
+### M8 — Invoices and payments
+- Sequential VAT-compliant invoice numbers per organization; invoices are never edited (credit notes instead).
+- Deposit on award, balance on the balance date, add-on invoices.
+- Payment links through the gateway adapter; webhook marks paid; manual "mark paid" for bank transfer.
+- Scheduled job: reminder at half the deposit window, auto-expire unpaid awards, offer to waitlist.
+- PDF invoice with organizer branding.
+- **Done when:** a test payment flips status, sends a receipt and appears in the organizer's report.
+
+### M9 — 3D booth designer (vendor)
+- **Purpose: design and procurement only.** It helps the vendor picture the booth and gives contractors and suppliers something to quote from. It is **not** a virtual booth or online shop: no product listings, no online purchases, no virtual walkthrough for shoppers.
+- Opens from an awarded booth (or any booth as a preview before applying).
+- **Shell built from booth data:** width × depth, open sides (inline 1, corner 2, island end 3), front side, wall height 2.5 m, fascia.
+- **Presets by category:** coffee, food, abaya/fashion, jewellery, beauty/perfume, kids, crafts.
+- **Customise:** wall finish, floor, counter (straight / L / island), shelving, racks, mannequins, display cases, lighting mood (warm gallery / bright retail / evening), accent material, logo on fascia and/or back wall, brand colour accents.
+- Modules snap to a simple grid inside the footprint; drag to move, rotate 90°.
+- Real-time lighting: soft environment map, contact shadows, warm key light. Target 60fps on a mid-range phone.
+- Saves as `booth_designs.config` (JSON), versioned.
+- **Done when:** a vendor can go from preset to "their" booth in under 2 minutes on a phone.
+
+### M10 — AI render
+- "Render" captures the 3D view (PNG) and sends it, plus a prompt built from the design config, to an Edge Function → image model with the capture as the reference image.
+- The logo is **not** generated: the fascia is left as a clean panel and the real logo is composited server-side onto it afterwards (projected from the known fascia position in the capture).
+- **Allowance: 3 free renders per vendor per event,** then paid packs (see §4). Each render is one image, so the vendor can tweak the 3D scene between renders.
+- Gallery of renders per design; share link for organizer and contractor; download.
+- Disclaimer shown before the first render and on every download (see §5).
+- **Done when:** the same 3D layout renders recognisably as that layout 3 times out of 3.
+
+### M11 — Run the event
+- Messages on every status change (email, then WhatsApp templates); broadcast by section or category.
+- Vendor pack, load-in slots, QR booth pass, staff check-in screen.
+- Visitor map (read-only plan with vendor names).
+- Reports: occupancy, revenue, category mix, payments due.
+
+**Later:** mall tier (multi-organizer), recurring markets, revenue-share reports, GCC payments and VAT.
+
+**Next after M10 (procurement):** turn a booth design into a parts list (counters, shelving, lighting, printing, flooring) from the modules in `booth_designs.config`, and send it with the renders as a quote request to contractors and suppliers (DesignEase first).
+
+**Out of scope (on hold):** virtual booths or virtual event walkthroughs, vendor product catalogues, online purchasing from vendors.
+
+---
+
+## 4. AI render costs
+
+Using a Gemini image model through the API, at 2K:
+
+| Model | Approx. cost per image |
+|---|---|
+| Nano Banana 2.1 (gemini 3.1 flash image, current) | ~US$0.05 |
+| Nano Banana 2 (older) | ~US$0.10 |
+| Nano Banana 2 Lite (1K) | ~US$0.034 |
+
+- **3 free renders ≈ US$0.15–0.30 per vendor.** Negligible next to a BHD 120+ booth.
+- Paid packs, suggested: 5 renders for BHD 2, 15 for BHD 5. Gross margin stays above 80% even at the older model's price.
+- Verify current prices on Google's Gemini API pricing page before launch. Log every render's model, resolution and cost in `booth_renders`.
+
+---
+
+## 5. Disclaimer copy
+
+> **For visual reference only.** Booth previews and renders are concept images to help you picture your booth and share the idea with your contractor. They are not architectural or technical drawings, are not to scale, and are not a guarantee of how the finished booth will look. Final dimensions, materials, construction and compliance with venue and mall rules are the responsibility of the vendor and their contractor.
+
+Short version for buttons and downloads: *"Concept image for reference only. Not a technical drawing."*
+
+---
+
+## 6. Open decisions
+
+- [x] Repo setup: **Option B (standalone)**, decided 2026-12-13
+- [ ] Payment gateway for BenefitPay + cards with payment links
+- [ ] Product name / brand separate from The Lamah?
+- [ ] Arabic at launch or in phase 2
+- [ ] Paid render pack prices
+- [ ] Who owns the vendor pool (per organizer vs shared network)
+- [ ] SMS / WhatsApp provider for phone sign-in codes
+- [ ] Vendor names on the map before the event: shown to other vendors, or only after
+- [ ] Default booking mode, and the standard refund and cancellation terms
+- [ ] Floor plan editor: freeform (M3 as written) or a simpler grid editor first

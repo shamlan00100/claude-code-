@@ -1,0 +1,88 @@
+{
+  "brand": {
+    "name": "Lamah Booths",
+    "tagline": "Draw the hall once. Vendors pick, pay for and design their booth from a link."
+  },
+  "common": {
+    "signOut": "Sign out",
+    "continue": "Continue",
+    "back": "Back",
+    "loading": "Loading",
+    "skipToContent": "Skip to content",
+    "comingSoon": "Arrives in {{milestone}}"
+  },
+  "landing": {
+    "organizerTitle": "I run markets",
+    "organizerBody": "Set up the floor plan, award booths and collect payments.",
+    "organizerCta": "Organizer sign-in",
+    "vendorTitle": "I have a brand",
+    "vendorBody": "Pick a booth, pay the deposit and design your space.",
+    "vendorCta": "Vendor sign-in"
+  },
+  "auth": {
+    "vendorTitle": "Sign in with your phone",
+    "vendorBody": "We'll text you a 6-digit code. No password needed.",
+    "organizerTitle": "Organizer sign-in",
+    "organizerBody": "Use your work email or phone number.",
+    "methodEmail": "Email",
+    "methodPhone": "Phone",
+    "methodLabel": "Sign-in method",
+    "phoneLabel": "Mobile number",
+    "phoneHint": "Bahrain numbers can be entered without +973.",
+    "emailLabel": "Work email",
+    "sendCode": "Send code",
+    "codeLabel": "6-digit code",
+    "codeSentTo": "Code sent to {{destination}}.",
+    "verify": "Verify and sign in",
+    "changeDestination": "Use a different number or email",
+    "resend": "Resend code",
+    "errors": {
+      "invalidPhone": "Enter a mobile number, for example 3612 3456 or +966 50 123 4567.",
+      "invalidEmail": "Enter an email address, for example name@company.com.",
+      "invalidCode": "Enter the 6 digits from the message.",
+      "sendFailed": "We couldn't send the code just now. Check the number or email and try again.",
+      "verifyFailed": "That code didn't work. It may have expired — request a new one and try again.",
+      "notConfigured": "Sign-in isn't connected to a backend yet. Add the Supabase URL and key to .env.local."
+    },
+    "devMode": "Local dev mode: no backend configured. Use code {{code}}."
+  },
+  "roles": {
+    "switchLabel": "Switch area",
+    "organizer": "Organizer",
+    "vendor": "Vendor"
+  },
+  "org": {
+    "nav": {
+      "events": "Events",
+      "floorPlans": "Floor plans",
+      "awardDesk": "Award desk",
+      "invoices": "Invoices",
+      "settings": "Settings"
+    },
+    "events": {
+      "title": "Events",
+      "emptyTitle": "No events yet",
+      "emptyBody": "Create your first event to draw its floor plan and open applications.",
+      "create": "Create event"
+    },
+    "placeholder": "This area is part of a later milestone."
+  },
+  "vendor": {
+    "nav": {
+      "events": "Events",
+      "requests": "Requests",
+      "invoices": "Invoices",
+      "profile": "Profile"
+    },
+    "events": {
+      "title": "Events",
+      "emptyTitle": "No events open to you yet",
+      "emptyBody": "Open the link an organizer sent you, or check back when applications open."
+    },
+    "placeholder": "This area is part of a later milestone."
+  },
+  "disclaimer": {
+    "short": "Concept image for reference only. Not a technical drawing.",
+    "full": "For visual reference only. Booth previews and renders are concept images to help you picture your booth and share the idea with your contractor. They are not architectural or technical drawings, are not to scale, and are not a guarantee of how the finished booth will look. Final dimensions, materials, construction and compliance with venue and mall rules are the responsibility of the vendor and their contractor."
+  }
+}

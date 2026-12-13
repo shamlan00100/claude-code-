@@ -1,0 +1,31 @@
+import { Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
+import { ArrowRight } from 'lucide-react'
+import { buttonVariants } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
+
+export function LandingPage() {
+  const { t } = useTranslation()
+  const doors = [
+    { to: '/org', title: t('landing.organizerTitle'), body: t('landing.organizerBody'), cta: t('landing.organizerCta') },
+    { to: '/v', title: t('landing.vendorTitle'), body: t('landing.vendorBody'), cta: t('landing.vendorCta') },
+  ]
+  return (
+    <main id="main" className="mx-auto flex min-h-dvh w-full max-w-5xl flex-col justify-center px-5 py-12">
+      <p className="font-display text-2xl font-semibold text-ink">{t('brand.name')}</p>
+      <h1 className="mt-6 max-w-2xl text-4xl leading-[1.1] text-ink sm:text-6xl">{t('brand.tagline')}</h1>
+      <div className="mt-12 grid gap-4 sm:grid-cols-2">
+        {doors.map((d) => (
+          <section key={d.to} className="flex flex-col gap-3 rounded-card border border-sand bg-white p-6 sm:p-8">
+            <h2 className="text-3xl text-ink">{d.title}</h2>
+            <p className="text-sm leading-relaxed text-ink-soft">{d.body}</p>
+            <Link to={d.to} className={cn(buttonVariants(), 'mt-4 w-full sm:w-fit')}>
+              {d.cta}
+              <ArrowRight aria-hidden className="rtl:rotate-180" />
+            </Link>
+          </section>
+        ))}
+      </div>
+    </main>
+  )
+}
