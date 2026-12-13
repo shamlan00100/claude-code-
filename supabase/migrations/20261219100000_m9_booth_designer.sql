@@ -8,6 +8,19 @@
 -- * version counts saves (the app updates "where version = what I loaded", so a save from
 --   another tab is refused instead of overwritten); created_at and the owner are fixed.
 
+-- Designs saved before M9 used a draft format: carry their preset over into a valid v1 config.
+update public.booth_designs
+set config = jsonb_build_object(
+  'schemaVersion', 1,
+  'preset', coalesce(config ->> 'preset', 'blank'),
+  'walls', coalesce(config ->> 'walls', 'white-plaster'),
+  'floor', coalesce(config ->> 'floor', 'concrete'),
+  'accent', 'oak',
+  'mood', coalesce(config ->> 'lighting', 'warm-gallery'),
+  'logo', jsonb_build_object('fascia', true, 'backWall', false),
+  'modules', '[]'::jsonb)
+where jsonb_typeof(config -> 'schemaVersion') is distinct from 'number';
+
 alter table public.booth_designs
   add constraint booth_designs_config_shape check (coalesce(
     jsonb_typeof(config) = 'object'
