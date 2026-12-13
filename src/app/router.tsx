@@ -6,7 +6,8 @@ import { SignInPage } from '@/features/auth/SignInPage'
 import { RequireAuth } from '@/features/auth/RequireAuth'
 import { OrgShell } from '@/features/org/OrgShell'
 import { VendorShell } from '@/features/vendor/VendorShell'
-import { OrgAwardDeskPage, OrgFloorPlansPage, OrgInvoicesPage, OrgSettingsPage } from '@/features/org/pages'
+import { OrgFloorPlansPage, OrgInvoicesPage, OrgSettingsPage } from '@/features/org/pages'
+import { AwardDeskEventsPage, AwardDeskPage } from '@/features/award-desk/pages'
 import { VendorInvoicesPage } from '@/features/vendor/pages'
 import { RequireVendorProfile, VendorProfileProvider } from '@/features/onboarding/hooks'
 import { OnboardingPage } from '@/features/onboarding/OnboardingPage'
@@ -37,7 +38,8 @@ export const routes: RouteObject[] = [
       { path: 'events/:id/plan', element: <OrgEventPlanPage /> },
       { path: 'events/:id/plan/edit', element: <OrgPlanEditorPage /> },
       { path: 'floor-plans', element: <OrgFloorPlansPage /> },
-      { path: 'award-desk', element: <OrgAwardDeskPage /> },
+      { path: 'award-desk', element: <AwardDeskEventsPage /> },
+      { path: 'events/:id/awards', element: <AwardDeskPage /> },
       { path: 'invoices', element: <OrgInvoicesPage /> },
       { path: 'settings', element: <OrgSettingsPage /> },
     ],

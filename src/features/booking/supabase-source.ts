@@ -29,7 +29,7 @@ export function supabaseBookingSource(db: DB): BookingSource {
   const load = async (filter: { eventId?: string }): Promise<MyRequest[]> => {
     const vendorId = await myVendorId()
     if (!vendorId) return []
-    let q = db.from('applications').select('id, event_id, status, answers, submitted_at, updated_at').eq('vendor_id', vendorId)
+    let q = db.from('applications').select('id, event_id, status, answers, submitted_at, updated_at, decline_reason').eq('vendor_id', vendorId)
     if (filter.eventId) q = q.eq('event_id', filter.eventId)
     const apps = must(await q)
     if (!apps.length) return []
@@ -67,7 +67,7 @@ export function supabaseBookingSource(db: DB): BookingSource {
             return { boothId: c.booth_id, label: b?.label ?? '?', rank: c.rank, state: c.state, priceFils: price(b) }
           }),
           addons: ads.filter((x) => x.application_id === a.id).map((x) => ({ addonId: x.addon_id, quantity: x.quantity })),
-          answers: (a.answers ?? {}) as Answers, submittedAt: a.submitted_at, version: a.updated_at,
+          answers: (a.answers ?? {}) as Answers, submittedAt: a.submitted_at, declineReason: a.decline_reason, version: a.updated_at,
         }]
       })
       .sort((x, y) => y.startsOn.localeCompare(x.startsOn))

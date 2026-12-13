@@ -171,11 +171,22 @@ Each milestone ends with a working, demoable app. Don't start the next until the
   - The estimate shows the first choice plus add-ons, VAT per line, and the deposit. Nothing is charged at request time.
   - Sample data: the Winter Market deadline moved to 4 Jan 2027 so the demo stays bookable for a while.
 
-### M7 — Award desk (organizer)
+### M7 — Award desk (organizer) ✅
 - Contested booths first; vendor cards with history, on-time rate, rating, flags.
 - `award_booth(application_id, booth_id)` as ONE database function: checks caps, writes award, cascades others to their next choice, creates the deposit invoice. All in one transaction.
 - Waitlist, decline with reason, bulk-award uncontested first choices.
 - **Done when:** two organizers awarding the same booth at once can't both succeed.
+- **Status (2026-12-13):** done. 103 app tests and 426 database tests pass; screenshots in `docs/screens/m7/` (organizer at 1440px, plus the desk at 390px with no overflow). The "done when" check is a database test: two real connections award C1 at the same moment (owner and manager); the second waits on the first, then is refused with `booth_taken`, and only one live award exists.
+- **Decisions:**
+  - **One function, one lock.** `award_booth` locks the event row first, so awards within an event run one after another. That makes the booth check, the vendor's booth limit and the category cap safe together (two awards in the same category can't both take the last place). Awards are rare, so the queueing costs nothing noticeable. The unique index on live awards stays as a second guard.
+  - **What it checks, in order:** event published; request sent, waitlisted or already awarded (multi-booth); booth in the event, not awarded, not blocked, not held by another vendor, priced; vendor below `max_booths_per_vendor`; category cap; blocking clash with a same-category neighbour. A warning clash is shown on the card, not refused.
+  - **What it writes:** the award (`pending_payment`, deposit due after `deposit_window_hours`; `confirmed` with no invoice when the deposit is 0%), booth `awarded` and its hold cleared, the choice `awarded` (added as a choice when the organizer offers a booth the vendor didn't pick), the vendor's other choices `passed` once they reach their booth limit, everyone else's pending choice on that booth `passed` (they move on to their next choice; their request stays waiting), the deposit invoice (deposit % of the booth price, VAT per line, next gapless number) with one line, an audit row and a queued `awarded` notification.
+  - **A request with no choices left stays waiting** and shows under "No booth left", so the organizer can offer another booth, waitlist or decline. It is not waitlisted automatically.
+  - **Decisions are functions too.** `decide_application(request, 'waitlist' | 'decline' | 'reopen', reason)`. Decline needs a reason (shown to the vendor on My requests), passes their choices and frees their holds. Reopen brings a declined request's choices back where the booth is still free. The M1 policy that let managers update requests directly is gone: it also allowed moving an awarded request back.
+  - **Bulk award** (`award_uncontested`) takes waiting requests in the order they were sent and awards each one's top free choice that no other active request asks for at all. One that fails a check (a full cap, a blocking clash) is skipped and reported; the rest go ahead.
+  - **Vendor cards:** rating, Instagram, history with this organizer only (earlier events, booths, deposits paid on time), and flags: missing or expiring documents, documents not checked, category full, late payer (under 80% on time, at least 2 deposits), declined before, no booth left. Finance can read the desk (RLS) but only owners and managers can decide.
+  - **Preview:** decisions are kept in the browser with the demo event, so the floor plan and the vendor's own "My requests" follow them. A request sent from the preview's vendor side appears on the desk.
+  - The seed gives the Winter applicants documents and ratings: Seef Florals has no food licence and Mint Tea Cart's runs out before the market, to show the flags.
 
 ### M8 — Invoices and payments
 - Sequential VAT-compliant invoice numbers per organization; invoices are never edited (credit notes instead).

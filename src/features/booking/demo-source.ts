@@ -159,6 +159,15 @@ export const demoBookingSource: BookingSource = {
   },
 }
 
+/** The award desk (preview) records an organizer's decision on this browser's own request. */
+export function updateDemoRequest(eventId: string, patch: Partial<Pick<MyRequest, 'status' | 'choices' | 'declineReason'>>) {
+  const store = read()
+  const r = store.requests[eventId]
+  if (!r) return
+  store.requests[eventId] = { ...r, ...patch, version: new Date().toISOString() }
+  write(store)
+}
+
 /** Tests: forget requests and holds. */
 export function resetDemoBooking() {
   try {

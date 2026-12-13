@@ -4,12 +4,15 @@ import { forViewer, type PlanSource } from './source'
 import type { EventSetup } from '@/features/event-setup/types'
 import snapshot from './demo-plans.json'
 import { demoVendorSource } from '@/features/onboarding/demo-source'
+import type { DeskAward, DeskRequest, DeskVendor } from '@/features/award-desk/types'
 
 export interface DemoEvent {
   organizationId: string
   summary: EventSummary
   plan: PlanData
   setup: EventSetup
+  /** Requests, vendors and awards for the award desk (sample events only; empty for new ones). */
+  desk?: { requests: DeskRequest[]; vendors: DeskVendor[]; awards: DeskAward[]; nextInvoiceNumber?: number }
 }
 
 /**

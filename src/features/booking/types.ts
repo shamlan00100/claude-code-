@@ -59,6 +59,8 @@ export interface MyRequest {
   addons: { addonId: string; quantity: number }[]
   answers: Answers
   submittedAt: string | null
+  /** Why the organizer declined, shown to the vendor. */
+  declineReason?: string | null
   /** updated_at, sent back so a change on another device is not overwritten. */
   version: string | null
 }

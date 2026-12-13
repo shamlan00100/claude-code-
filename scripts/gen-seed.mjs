@@ -373,7 +373,9 @@ const APPLICANTS = [
   ['nour-skincare', 'Nour Skincare', 'Beauty'], ['pistachio-room', 'Pistachio Room', 'Sweets'], ['seef-florals', 'Seef Florals', 'Crafts'],
   ['dilmun-candles', 'Dilmun Candles', 'Crafts'],
 ]
-for (const [k, n, c] of APPLICANTS) vendor(k, n, c)
+// Ratings from past markets (null = new to the organizer).
+const RATING = { 'majlis-bakes': 4.8, 'oud-amber': 4.2, 'pearl-thread': 4.6, 'saj-street': 3.9, 'zaatar-co': 4.4, 'gahwa-lab': 4.7, 'sadu-weaves': 4.5, 'nour-skincare': 4.1, 'pistachio-room': 4.3 }
+for (const [k, n, c] of APPLICANTS) vendor(k, n, c, { rating: RATING[k] ?? null })
 vendor('neon-gadgets', 'Neon Gadgets', 'Electronics')
 insert('public.vendors', vendorRows)
 // users must exist before vendors/org_members — emitted at the top at the end.
@@ -383,6 +385,14 @@ insert('public.vendor_documents', [
   { id: id('doc'), vendor_id: ids.vendors['qahwa-house'], doc_type: 'food_licence', file_name: 'Food licence.pdf', file_path: `${ids.vendors['qahwa-house']}/docs/food-licence.pdf`, expires_on: '2027-01-31' },
   { id: id('doc'), vendor_id: ids.vendors['brew-973'], doc_type: 'cr', file_name: 'CR.pdf', file_path: `${ids.vendors['brew-973']}/docs/cr.pdf`, expires_on: '2027-03-31', verified_at: '2026-12-03T08:00:00Z', verified_by: ids.users.yousif },
   { id: id('doc'), vendor_id: ids.vendors['machboos-bar'], doc_type: 'food_licence', file_name: 'Food licence.pdf', file_path: `${ids.vendors['machboos-bar']}/docs/food-licence.pdf`, expires_on: '2026-12-31' },
+  // Applicants: most have both documents; Seef Florals has no food licence, Mint Tea Cart's runs out before the market.
+  ...APPLICANTS.flatMap(([k], n) => [
+    ['cr', 'CR certificate.pdf', '2027-09-30'],
+    ...(k === 'seef-florals' ? [] : [['food_licence', 'Food licence.pdf', k === 'mint-tea-cart' ? '2027-01-10' : '2027-08-31']]),
+  ].map(([type, file, exp]) => ({
+    id: id('doc'), vendor_id: ids.vendors[k], doc_type: type, file_name: file, file_path: `${ids.vendors[k]}/docs/${type}.pdf`, expires_on: exp,
+    ...(n % 3 !== 2 ? { verified_at: '2026-12-05T08:00:00Z', verified_by: ids.users.yousif } : {}),
+  }))),
 ])
 
 // ───────── applications, awards, invoices ─────────
@@ -759,7 +769,42 @@ function snapshot(eventId) {
       id: c.id, category: c.category, cap: c.cap ?? null, clashRule: c.clash_rule ?? 'warn',
     })),
   }
-  return { organizationId: ev.organization_id, summary, plan, setup }
+  // The award desk's requests, vendors and awards (src/features/award-desk/demo-source.ts).
+  const evApps = apps.filter((a) => a.event_id === eventId && a.status !== 'draft')
+  const evVendorIds = [...new Set(evApps.map((a) => a.vendor_id))]
+  const docs = rowsOf['public.vendor_documents'] ?? []
+  const desk = {
+    requests: evApps.map((a) => ({
+      id: a.id, vendorId: a.vendor_id, status: a.status, submittedAt: a.submitted_at ?? null, declineReason: a.decline_reason ?? null,
+      answers: a.answers ?? {},
+      choices: choices.filter((c) => c.application_id === a.id).map((c) => ({ boothId: c.booth_id, rank: c.rank, state: c.state })),
+    })),
+    vendors: evVendorIds.map((vid) => {
+      const v = vendorRows.find((x) => x.id === vid)
+      const past = apps.filter((a) => a.vendor_id === vid && a.organization_id === ev.organization_id && a.event_id !== eventId && a.status !== 'draft')
+      const due = invoices.filter((i) => i.vendor_id === vid && i.organization_id === ev.organization_id && i.kind === 'deposit' && (i.paid_at || i.due_at < '2026-12-13'))
+      return {
+        id: vid, name: v.business_name, category: v.category, description: v.description ?? null, instagram: v.instagram ?? null, rating: v.rating ?? null,
+        documents: docs.filter((d) => d.vendor_id === vid).map((d) => ({ type: d.doc_type, expiresOn: d.expires_on ?? null, verified: !!d.verified_at })),
+        history: {
+          events: past.length,
+          booths: awards.filter((w) => past.some((a) => a.id === w.application_id)).length,
+          declined: past.filter((a) => a.status === 'declined').length,
+          depositsDue: due.length,
+          depositsOnTime: due.filter((i) => i.paid_at && i.paid_at <= i.due_at).length,
+        },
+      }
+    }),
+    awards: awards.filter((w) => w.event_id === eventId).map((w) => {
+      const inv = invoices.find((i) => i.award_id === w.id)
+      return {
+        id: w.id, boothId: w.booth_id, applicationId: w.application_id, status: w.status, awardedAt: w.awarded_at, depositDueAt: w.deposit_due_at ?? null,
+        invoiceNumber: inv?.number ?? null, invoiceTotalFils: inv?.total_fils ?? null,
+      }
+    }),
+    nextInvoiceNumber: seqs[ev.organization_id] + 1,
+  }
+  return { organizationId: ev.organization_id, summary, plan, setup, desk }
 }
 writeFileSync(
   path.join(ROOT, 'src/features/floor-plan/data/demo-plans.json'),

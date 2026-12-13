@@ -511,6 +511,11 @@ function RequestCard({ r, onChanged }: { r: MyRequest; onChanged: () => void }) 
       </div>
       <Tracker status={r.status} />
       <p className="text-sm text-fg-muted">{t(`booking.list.explain.${r.status}`)}</p>
+      {r.status === 'declined' && r.declineReason && (
+        <p className="rounded-control border border-line bg-muted/40 p-3 text-sm text-fg">
+          <span className="font-medium">{t('booking.list.reason')}</span> {r.declineReason}
+        </p>
+      )}
       <ol className="flex flex-wrap gap-2">
         {r.choices.map((c) => (
           <li

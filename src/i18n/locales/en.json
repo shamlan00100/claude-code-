@@ -9,7 +9,10 @@
     "back": "Back",
     "loading": "Loading",
     "skipToContent": "Skip to content",
-    "comingSoon": "Arrives in {{milestone}}"
+    "comingSoon": "Arrives in {{milestone}}",
+    "yes": "Yes",
+    "no": "No",
+    "cancel": "Cancel"
   },
   "landing": {
     "organizerTitle": "I run markets",
@@ -1046,7 +1049,8 @@
         "waitlisted": "You're on the waitlist. If a booth frees up, the organizer may award it to you.",
         "declined": "The organizer couldn't offer you a booth at this event.",
         "withdrawn": "You withdrew this request."
-      }
+      },
+      "reason": "Reason:"
     },
     "invite": {
       "failed": "This invite link doesn't work"
@@ -1074,6 +1078,155 @@
       "not_found": "We couldn't find that request.",
       "invite_invalid": "This invite link isn't valid any more. Ask the organizer for a new one.",
       "unknown": "Something went wrong. Check your connection and try again."
+    }
+  },
+  "desk": {
+    "title": "Award desk",
+    "intro": "Decide who gets which booth. Contested booths come first; awarding one issues the deposit invoice and moves the other requests on to their next choice.",
+    "noEventsTitle": "No published events yet",
+    "noEventsBody": "Requests arrive once an event is published. Publish one from its setup.",
+    "toEvents": "Go to events",
+    "notFound": "This event isn't on your award desk",
+    "back": "All events",
+    "viewPlan": "View floor plan",
+    "caps": "Category places used",
+    "listLabel": "Booths and requests",
+    "requestTitle": "{{vendor}}",
+    "emptyTitle": "Nothing to decide",
+    "emptyBody": "There are no waiting requests for this event right now.",
+    "stats": {
+      "waiting": "Waiting requests",
+      "waitingHint": "Sent or waitlisted",
+      "contested": "Contested booths",
+      "contestedHint": "Two or more requests",
+      "uncontested": "Ready to award",
+      "uncontestedHint": "Top choices nobody else wants",
+      "awarded": "Booths awarded",
+      "openHint": "{{count}} still open"
+    },
+    "groups": {
+      "contested": "Contested booths",
+      "single": "One request",
+      "stuck": "No booth left",
+      "stuckHint": "Every booth they asked for is taken. Offer another, waitlist or decline.",
+      "waitlist": "Waitlist",
+      "declined": "Declined"
+    },
+    "booth": {
+      "title": "Booth {{label}}",
+      "unpriced": "No price",
+      "requests_one": "{{count}} request",
+      "requests_other": "{{count}} requests",
+      "nextTo": "Next to {{list}}",
+      "neighbourTaken": "{{label}} ({{vendor}}, {{category}})",
+      "neighbourOpen": "{{label}} (open)"
+    },
+    "ordinal": {
+      "1": "1st",
+      "2": "2nd",
+      "3": "3rd",
+      "4": "{{n}}th"
+    },
+    "card": {
+      "rank": "{{ordinal}} choice",
+      "rating": "Rating",
+      "newToYou": "New to you",
+      "history_one": "{{count}} earlier event · {{booths}} booths",
+      "history_other": "{{count}} earlier events · {{booths}} booths",
+      "onTime": "deposits on time {{pct}}%",
+      "flags": "Things to check",
+      "choices": "Their choices",
+      "choiceAwarded": "awarded",
+      "choiceGone": "(no longer available)",
+      "answers_one": "Answer ({{count}})",
+      "answers_other": "Answers ({{count}})",
+      "sent": "Sent {{date}}",
+      "declinedBecause": "Declined:",
+      "offer": "Offer a booth",
+      "offerPick": "Choose a free booth",
+      "clashWarn": "Next to another {{category}} vendor at {{label}}. Allowed, but check the mix.",
+      "clashBlock": "Next to another {{category}} vendor at {{label}}. This category can't sit side by side."
+    },
+    "flags": {
+      "documents_missing": "Missing documents: {{detail}}",
+      "documents_unverified": "Documents not checked yet",
+      "cap_full": "Category full ({{detail}})",
+      "late_payer": "Paid {{detail}} of deposits on time",
+      "declined_before": "Declined before ({{detail}})",
+      "out_of_choices": "No booth left of their choices",
+      "first_time": "New to you"
+    },
+    "status": {
+      "draft": "Draft",
+      "submitted": "Waiting",
+      "awarded": "Awarded",
+      "waitlisted": "Waitlisted",
+      "declined": "Declined",
+      "withdrawn": "Withdrawn"
+    },
+    "actions": {
+      "award": "Award {{label}}",
+      "awardPick": "Award a booth",
+      "awardConfirm": "Award booth {{label}}",
+      "awarding": "Awarding",
+      "waitlist": "Waitlist",
+      "decline": "Decline",
+      "declineConfirm": "Decline request",
+      "reopen": "Move back to waiting"
+    },
+    "confirm": {
+      "title": "Award booth {{label}} to {{vendor}}?",
+      "deposit": "Deposit invoice {{pct}}%: {{sub}} + VAT {{vat}} = {{total}}, due within {{hours}} hours.",
+      "noDeposit": "No deposit is taken at this event, so the award is confirmed straight away.",
+      "rivals_one": "{{count}} other request moves on to its next choice.",
+      "rivals_other": "{{count}} other requests move on to their next choice."
+    },
+    "decline": {
+      "label": "Reason",
+      "hint": "The vendor sees this. Be kind and specific."
+    },
+    "bulk": {
+      "button_zero": "Award uncontested",
+      "button_one": "Award uncontested (1)",
+      "button_other": "Award uncontested ({{count}})",
+      "title_one": "Award 1 uncontested booth?",
+      "title_other": "Award {{count}} uncontested booths?",
+      "body": "Each of these is a vendor's top remaining choice that nobody else asked for. Each award issues a deposit invoice. Any that fail a check, such as a full category, are skipped.",
+      "confirm_one": "Award 1 booth",
+      "confirm_other": "Award {{count}} booths",
+      "doneTitle_zero": "No booths awarded",
+      "doneTitle_one": "1 booth awarded",
+      "doneTitle_other": "{{count}} booths awarded",
+      "skipped_one": "1 skipped",
+      "skipped_other": "{{count}} skipped",
+      "dismiss": "Done"
+    },
+    "done": {
+      "awarded": "Booth {{label}} awarded to {{vendor}}. Deposit invoice {{invoice}} for {{total}} is on its way.",
+      "awardedNoInvoice": "Booth {{label}} awarded to {{vendor}}.",
+      "waitlist": "{{vendor}} is on the waitlist.",
+      "decline": "{{vendor}}'s request was declined. They'll see your reason.",
+      "reopen": "{{vendor}} is back with the waiting requests."
+    },
+    "errors": {
+      "not_found": "That request no longer exists.",
+      "forbidden": "Only owners and managers can decide requests.",
+      "event_not_open": "Booths can be awarded once the event is published.",
+      "not_awardable": "This request was withdrawn, declined or never sent.",
+      "booth_not_in_event": "That booth isn't part of this event.",
+      "booth_taken": "This booth has already been awarded.",
+      "booth_blocked": "This booth is blocked.",
+      "booth_held": "Another vendor is holding this booth right now.",
+      "booth_unpriced": "This booth has no price yet. Set one in the event setup.",
+      "vendor_limit": "This vendor already has the most booths allowed.",
+      "cap_reached": "This category has no places left. Raise the cap in setup to award it.",
+      "clash_blocked": "This category can't sit next to itself, and a neighbour is in it.",
+      "too_many": "This request already lists ten booths.",
+      "not_waiting": "This request has already been decided.",
+      "reason_required": "Write a reason for the vendor.",
+      "reason_too_long": "Keep the reason under 500 characters.",
+      "bad_decision": "That decision isn't available.",
+      "unknown": "Something went wrong. Try again."
     }
   }
 }
