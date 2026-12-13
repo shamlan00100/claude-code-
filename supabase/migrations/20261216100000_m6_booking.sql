@@ -302,7 +302,10 @@ revoke all on function private.my_vendor_id() from public;
 revoke all on function private.booth_price(uuid) from public;
 revoke all on function private.answer_problems(jsonb, jsonb) from public;
 revoke all on function private.missing_documents(uuid, uuid) from public;
--- Internal helpers: called only from the security-definer functions above.
+-- Internal helpers: called only from the security-definer functions above. (Hosted projects grant
+-- new functions to anon and authenticated by default, so revoke those too.)
+revoke all on function private.refuse(text, text, text), private.my_vendor_id(), private.booth_price(uuid),
+  private.answer_problems(jsonb, jsonb), private.missing_documents(uuid, uuid) from anon, authenticated;
 
 revoke all on function public.submit_application(uuid, uuid[], jsonb, jsonb, timestamptz) from public, anon;
 revoke all on function public.withdraw_application(uuid) from public, anon;
