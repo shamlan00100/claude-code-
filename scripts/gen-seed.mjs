@@ -104,6 +104,13 @@ insert('public.events', [
     deposit_pct: 30, deposit_window_hours: 48, balance_due_at: '2027-01-08T20:59:59Z',
     vat_enabled: true, vat_rate_bp: 1000, refund_policy: 'Deposits are refundable until 1 Jan 2027. Balances are non-refundable.',
     max_choices: 3, max_booths_per_vendor: 1, show_vendor_names: true, published_at: '2026-12-01T06:00:00Z',
+    form: J([
+      { id: 'what', label: 'What will you sell?', kind: 'long', required: true },
+      { id: 'instagram', label: 'Instagram handle', kind: 'short', required: false },
+      { id: 'power', label: 'How much power do you need?', kind: 'choice', options: ['None', '1 socket', '2 sockets'], required: true },
+      { id: 'cooking', label: 'Will you cook on site?', kind: 'yes_no', required: true },
+    ]),
+    required_documents: ['cr', 'food_licence'],
   },
 ])
 insert('public.floor_plans', [{ id: PLAN, organization_id: LAMAH, venue_id: VENUE, event_id: EVENT, width_m: 48, depth_m: 34 }])
@@ -727,7 +734,31 @@ function snapshot(eventId) {
     boothCount: booths.length, openCount: plan.booths.filter((b) => b.status === 'open').length,
     approximate: plan.floor.approximate, areaSqm: plan.floor.areaSqm, status: ev.status,
   }
-  return { organizationId: ev.organization_id, summary, plan }
+  const iso = (v) => (v ? new Date(v).toISOString() : null)
+  const setup = {
+    id: ev.id, organizationId: ev.organization_id, orgSlug: org.slug, status: ev.status, publishedAt: iso(ev.published_at), version: null,
+    inviteToken: null,
+    basics: {
+      name: ev.name, slug: ev.slug, description: ev.description ?? '', venueName: venue.name, startsOn: ev.starts_on, endsOn: ev.ends_on,
+      dailyHours: ev.daily_hours ?? null, expectedVisitorsPerDay: num(ev.expected_visitors_per_day), bookingMode: ev.booking_mode ?? 'curated',
+    },
+    rules: { maxChoices: ev.max_choices ?? 3, maxBoothsPerVendor: ev.max_booths_per_vendor ?? 1, showVendorNames: !!ev.show_vendor_names },
+    payments: {
+      depositPct: ev.deposit_pct ?? 30, depositWindowHours: ev.deposit_window_hours ?? 48, vatEnabled: ev.vat_enabled ?? true,
+      vatRateBp: ev.vat_rate_bp ?? 1000, refundPolicy: ev.refund_policy ?? '', applicationDeadline: iso(ev.application_deadline),
+      awardDate: iso(ev.award_date), balanceDueAt: iso(ev.balance_due_at),
+    },
+    form: { questions: ev.form?.__json ?? ev.form ?? [], requiredDocuments: ev.required_documents ?? [] },
+    tiers: tiers.map((t) => ({ id: t.id, name: t.name, priceFils: t.price_fils, earlyBirdPriceFils: t.early_bird_price_fils ?? null, earlyBirdEndsAt: null, sort: t.sort ?? 0 })),
+    boothTypes: rowsOf['public.booth_types'].filter((t) => t.event_id === eventId).map((t) => ({
+      id: t.id, name: t.name, width: t.width_m, depth: t.depth_m, inclusions: t.inclusions ?? [], foodReady: !!t.food_ready,
+    })),
+    addons: (rowsOf['public.addons'] ?? []).filter((a) => a.event_id === eventId).map((a) => ({ id: a.id, name: a.name, priceFils: a.price_fils, stock: a.stock ?? null })),
+    categories: rowsOf['public.event_categories'].filter((c) => c.event_id === eventId).map((c) => ({
+      id: c.id, category: c.category, cap: c.cap ?? null, clashRule: c.clash_rule ?? 'warn',
+    })),
+  }
+  return { organizationId: ev.organization_id, summary, plan, setup }
 }
 writeFileSync(
   path.join(ROOT, 'src/features/floor-plan/data/demo-plans.json'),

@@ -63,9 +63,10 @@
       "title": "Events",
       "emptyTitle": "No events yet",
       "emptyBody": "Create your first event to draw its floor plan and open applications.",
-      "create": "Create event",
+      "create": "New event",
       "planLink": "Open floor plan",
-      "subtitle": "Your organization's events and their floor plans."
+      "subtitle": "Your organization's events and their floor plans.",
+      "setupLink": "Event setup"
     },
     "placeholder": "This area is part of a later milestone."
   },
@@ -487,5 +488,275 @@
       "generate": "Draw the plan",
       "replaceWarning": "This replaces the current layout. You can undo."
     }
+  },
+  "setup": {
+    "title": "Event setup",
+    "backToEvents": "Back to events",
+    "status": {
+      "draft": "Draft",
+      "open": "Open for applications",
+      "closed": "Applications closed",
+      "live": "Live",
+      "done": "Finished",
+      "cancelled": "Cancelled",
+      "archived": "Archived"
+    },
+    "save": "Save",
+    "saving": "Saving",
+    "saved": "All changes saved",
+    "unsaved": "Unsaved changes",
+    "saveFailed": "Couldn't save: {{message}}",
+    "stale": "Someone else changed this event. Reload to see their changes; your edits here are not saved.",
+    "reload": "Reload",
+    "next": "Next",
+    "previous": "Previous",
+    "needsWork": "Needs attention",
+    "done": "Done",
+    "stepsLabel": "Setup steps",
+    "stepOf": "Step {{n}} of {{count}}",
+    "steps": {
+      "basics": {
+        "title": "Basics",
+        "intro": "The name, place and dates vendors see first."
+      },
+      "plan": {
+        "title": "Floor plan",
+        "intro": "Draw the hall, or start from a rough brief and refine it later."
+      },
+      "booths": {
+        "title": "Booths and prices",
+        "intro": "Price tiers, booth types and the extras vendors can add."
+      },
+      "categories": {
+        "title": "Categories and rules",
+        "intro": "Which kinds of vendors you want, how many of each, and how they choose."
+      },
+      "form": {
+        "title": "Application form",
+        "intro": "What you ask every vendor, and the documents they must have on file."
+      },
+      "payments": {
+        "title": "Payments and deadlines",
+        "intro": "Deposit, VAT, key dates and your refund terms."
+      },
+      "review": {
+        "title": "Review and publish",
+        "intro": "Check everything, then open the event for applications."
+      }
+    },
+    "basics": {
+      "name": "Event name",
+      "slug": "Link",
+      "slugHint": "Vendors open {{url}}",
+      "slugLocked": "The link can't change once the event is published.",
+      "description": "Description",
+      "descriptionHint": "A few lines vendors see on the event page.",
+      "venue": "Venue",
+      "startsOn": "First day",
+      "endsOn": "Last day",
+      "opens": "Opens",
+      "closes": "Closes",
+      "visitors": "Expected visitors per day",
+      "visitorsHint": "Used to estimate passers-by per booth.",
+      "mode": "How vendors get a booth",
+      "modes": {
+        "curated": "Curated",
+        "instant": "Instant",
+        "invite_only": "Invite only"
+      },
+      "modeHints": {
+        "curated": "Vendors request up to a few booths; you choose who gets which.",
+        "instant": "Vendors pick a booth and pay; first come, first served.",
+        "invite_only": "Only vendors with your private link can apply."
+      },
+      "endsBeforeStart": "The last day can't be before the first day."
+    },
+    "plan": {
+      "size": "{{width}} × {{depth}} m hall",
+      "booths": "{{count}} booths",
+      "sections": "{{count}} sections",
+      "zones": "{{count}} zones",
+      "approximate": "Approximate",
+      "locked": "Numbers locked",
+      "edit": "Edit the layout",
+      "draw": "Draw the layout",
+      "view": "View the plan",
+      "emptyTitle": "No booths yet",
+      "emptyBody": "Open the editor to draw rows and islands, trace the venue's drawing, or start from a rough brief like \"1000 sqm, food at the back\".",
+      "approximateNote": "This plan is approximate. You can publish it, but measure the hall before load-in."
+    },
+    "booths": {
+      "tiers": "Price tiers",
+      "tiersHint": "Each booth belongs to a tier. Prices exclude VAT.",
+      "tierName": "Tier name",
+      "price": "Price (BHD)",
+      "boothsInTier": "{{count}} booths",
+      "addTier": "Add tier",
+      "removeTier": "Remove tier {{name}}",
+      "priceInvalid": "Enter an amount like 120 or 120.500.",
+      "unpriced": "{{count}} booths have no tier yet.",
+      "applySuggested": "Use suggested tiers",
+      "applied": "{{count}} booths got their suggested tier.",
+      "suggestHint": "Suggestions follow foot traffic: busy corners get the dearest tier, other corners the middle one, the rest the cheapest.",
+      "types": "Booth types",
+      "typesHint": "What a booth includes. Shown to vendors in the booth details.",
+      "typeName": "Type name",
+      "width": "Frontage (m)",
+      "depth": "Depth (m)",
+      "inclusions": "Includes",
+      "inclusionsHint": "Separate with commas.",
+      "foodReady": "Suitable for food",
+      "addType": "Add booth type",
+      "removeType": "Remove booth type {{name}}",
+      "addons": "Add-ons",
+      "addonsHint": "Extras vendors can request with their booth.",
+      "addonName": "Add-on",
+      "stock": "Stock",
+      "stockHint": "Leave empty for no limit.",
+      "addAddon": "Add add-on",
+      "removeAddon": "Remove add-on {{name}}",
+      "newTier": "New tier",
+      "newType": "New booth type",
+      "newAddon": "New add-on"
+    },
+    "categories": {
+      "list": "Vendor categories",
+      "listHint": "Caps stop one category from filling the event.",
+      "category": "Category",
+      "cap": "Cap",
+      "capHint": "Most booths for this category. Empty means no cap.",
+      "clash": "Next to the same category",
+      "clashRules": {
+        "allow": "Allow",
+        "warn": "Warn",
+        "block": "Don't allow"
+      },
+      "add": "Add category",
+      "remove": "Remove category {{name}}",
+      "newCategory": "New category",
+      "rules": "Choosing booths",
+      "maxChoices": "Booths a vendor can rank",
+      "maxBooths": "Booths one vendor can win",
+      "showNames": "Show vendor names on the map before the event",
+      "showNamesHint": "Off: other vendors see only the category of a taken booth."
+    },
+    "form": {
+      "questions": "Questions",
+      "questionsHint": "Every applicant answers these. Keep it short; their profile already has the basics.",
+      "label": "Question",
+      "kind": "Answer type",
+      "kinds": {
+        "short": "Short text",
+        "long": "Paragraph",
+        "yes_no": "Yes or no",
+        "choice": "Pick one"
+      },
+      "required": "Required",
+      "options": "Options",
+      "optionsHint": "One per line, at least two.",
+      "add": "Add question",
+      "remove": "Remove question {{n}}",
+      "moveUp": "Move question {{n}} up",
+      "moveDown": "Move question {{n}} down",
+      "labelMissing": "Write the question.",
+      "optionsMissing": "Add at least two options.",
+      "empty": "No questions yet. Vendors will apply with their profile only.",
+      "documents": "Required documents",
+      "documentsHint": "Vendors upload these once to their profile; you see them with each application.",
+      "docs": {
+        "cr": "Commercial registration (CR)",
+        "food_licence": "Food licence",
+        "municipality_permit": "Municipality permit",
+        "insurance": "Insurance"
+      },
+      "customDoc": "Other document",
+      "addDoc": "Add",
+      "removeDoc": "Remove {{name}}"
+    },
+    "payments": {
+      "deposit": "Deposit",
+      "depositPct": "Deposit (% of booth price)",
+      "depositWindow": "Time to pay the deposit (hours)",
+      "depositHint": "Unpaid awards expire after this and the booth is offered to the next vendor.",
+      "vat": "Charge VAT",
+      "vatRate": "VAT rate (%)",
+      "dates": "Key dates",
+      "deadline": "Applications close",
+      "award": "Awards announced",
+      "balance": "Balance due",
+      "date": "Date",
+      "time": "Time",
+      "datesHint": "Times are Bahrain time.",
+      "refund": "Refund and cancellation terms",
+      "refundHint": "Shown to vendors before they pay, and on every invoice."
+    },
+    "review": {
+      "ready": "Ready to publish",
+      "notReady": "Before you publish",
+      "fix": "Fix",
+      "publish": "Publish event",
+      "publishing": "Publishing",
+      "publishNote": "Publishing opens applications and locks the booth numbers. New booths added later take the next free number; existing ones never change.",
+      "published": "Your event is open",
+      "publishedBody": "Share this link with vendors. Booth numbers are now locked.",
+      "inviteBody": "This event is invite only: share this private link with the vendors you want.",
+      "copy": "Copy link",
+      "copied": "Copied",
+      "open": "Open the event page",
+      "edit": "Edit",
+      "rows": {
+        "dates": "Dates",
+        "venue": "Venue",
+        "mode": "Booking",
+        "booths": "Booths",
+        "tiers": "Tiers",
+        "categories": "Categories",
+        "questions": "Questions",
+        "documents": "Documents",
+        "deposit": "Deposit",
+        "deadline": "Applications close",
+        "refund": "Refund terms"
+      },
+      "none": "None",
+      "depositValue": "{{pct}}% within {{hours}} hours"
+    },
+    "problems": {
+      "no_floor_plan": "The event has no floor plan.",
+      "no_booths": "The floor plan has no booths.",
+      "no_tiers": "Add at least one price tier.",
+      "unpriced_booths": "{{n}} booths have no tier or price.",
+      "starts_in_past": "The first day is in the past.",
+      "no_deadline": "Set when applications close.",
+      "deadline_after_start": "Applications must close before the first day.",
+      "award_before_deadline": "Awards can't be announced before applications close.",
+      "balance_after_start": "The balance must be due before the first day.",
+      "no_refund_policy": "Write your refund and cancellation terms."
+    },
+    "new": {
+      "title": "New event",
+      "intro": "Start blank, or copy a past event's floor plan, prices, categories, form and terms.",
+      "organization": "Organizer",
+      "start": "Start from",
+      "blank": "Blank",
+      "copy": "Copy a past event",
+      "copyFrom": "Event to copy",
+      "copyHint": "Dates and deadlines are not copied, and every booth starts open.",
+      "hallWidth": "Hall width (m)",
+      "hallDepth": "Hall depth (m)",
+      "hallHint": "A rough size is fine; you can refine it in the floor plan step.",
+      "create": "Create draft",
+      "creating": "Creating",
+      "noOrg": "Your account isn't an owner or manager of an organizer yet.",
+      "pastOption": "{{name}} · {{count}} booths"
+    }
+  },
+  "publicEvent": {
+    "apply": "Apply for a booth",
+    "signInToApply": "Sign in with your phone to apply.",
+    "notFound": "This event isn't open",
+    "notFoundBody": "The link may be wrong, or the organizer hasn't published the event yet.",
+    "by": "By {{org}}",
+    "deadline": "Applications close {{date}}",
+    "poweredBy": "Booking by {{brand}}"
   }
 }

@@ -443,6 +443,11 @@ export type Database = {
           show_vendor_names: boolean
           published_at: string | null
           created_at: string
+          updated_at: string
+          copied_from_id: string | null
+          form: Json
+          required_documents: string[]
+          invite_token: string | null
         }
         Insert: {
           id?: string
@@ -471,6 +476,11 @@ export type Database = {
           show_vendor_names?: boolean
           published_at?: string | null
           created_at?: string
+          updated_at?: string
+          copied_from_id?: string | null
+          form?: Json
+          required_documents?: string[]
+          invite_token?: string | null
         }
         Update: {
           id?: string
@@ -499,6 +509,11 @@ export type Database = {
           show_vendor_names?: boolean
           published_at?: string | null
           created_at?: string
+          updated_at?: string
+          copied_from_id?: string | null
+          form?: Json
+          required_documents?: string[]
+          invite_token?: string | null
         }
         Relationships: []
       }
@@ -1093,6 +1108,10 @@ export type Database = {
     }
     Views: { [_ in never]: never }
     Functions: {
+      apply_suggested_tiers: {
+        Args: { p_event: string }
+        Returns: number
+      }
       booth_demand: {
         Args: { p_event: string }
         Returns: { booth_id: string | null; requests: number }[]
@@ -1101,17 +1120,33 @@ export type Database = {
         Args: { p_event: string }
         Returns: { booth_id: string | null; category: string | null; business_name: string | null }[]
       }
+      create_event: {
+        Args: { p_org: string; p_basics: Json; p_copy_from?: string }
+        Returns: string
+      }
       derive_booth_attributes: {
         Args: { p_plan: string }
         Returns: number
+      }
+      event_publish_problems: {
+        Args: { p_event: string }
+        Returns: { code: string | null; n: number }[]
       }
       lock_booth_numbers: {
         Args: { p_plan: string }
         Returns: string
       }
+      publish_event: {
+        Args: { p_event: string }
+        Returns: Json
+      }
       renumber_booths: {
         Args: { p_plan: string }
         Returns: number
+      }
+      save_event_setup: {
+        Args: { p_event: string; p_setup: Json; p_expected_version?: string }
+        Returns: string
       }
       save_floor_plan: {
         Args: { p_plan: string; p_layout: Json; p_expected_version?: string }

@@ -1,28 +1,31 @@
 import { derive, renumber, type EdLayout } from '../editor/model'
 import type { EventSummary, PlanBooth, PlanData } from '../types'
 import { forViewer, type PlanSource } from './source'
+import type { EventSetup } from '@/features/event-setup/types'
 import snapshot from './demo-plans.json'
 
-interface DemoEvent {
+export interface DemoEvent {
   organizationId: string
   summary: EventSummary
   plan: PlanData
+  setup: EventSetup
 }
 
 /**
  * The preview has no backend: it reads the sample events generated with the seed
- * (scripts/gen-seed.mjs) and keeps organizer edits in this browser (localStorage).
- * Uploaded drawings live only for the session (object URLs).
+ * (scripts/gen-seed.mjs) and keeps organizer changes, and events they create, in this
+ * browser (localStorage). Uploaded drawings live only for the session (object URLs).
  */
-const STORE_KEY = 'booths.demo-plans.v1'
+const STORE_KEY = 'booths.demo.v2'
 const base = (snapshot as unknown as { events: DemoEvent[] }).events
 
 function load(): DemoEvent[] {
   try {
     const saved = typeof localStorage !== 'undefined' ? localStorage.getItem(STORE_KEY) : null
     if (saved) {
-      const edits = JSON.parse(saved) as Record<string, PlanData>
-      return base.map((e) => (edits[e.plan.event.id] ? { ...e, plan: edits[e.plan.event.id]!, summary: summarize(e.summary, edits[e.plan.event.id]!) } : e))
+      const edits = JSON.parse(saved) as Record<string, DemoEvent>
+      const known = new Set(base.map((e) => e.plan.event.id))
+      return [...base.map((e) => edits[e.plan.event.id] ?? e), ...Object.values(edits).filter((e) => !known.has(e.plan.event.id))]
     }
   } catch {
     /* a corrupt store falls back to the snapshot */
@@ -30,17 +33,17 @@ function load(): DemoEvent[] {
   return base
 }
 
-function persist(plan: PlanData) {
+function persist(e: DemoEvent) {
   try {
-    const saved = JSON.parse(localStorage.getItem(STORE_KEY) ?? '{}') as Record<string, PlanData>
-    saved[plan.event.id] = plan
+    const saved = JSON.parse(localStorage.getItem(STORE_KEY) ?? '{}') as Record<string, DemoEvent>
+    saved[e.plan.event.id] = e
     localStorage.setItem(STORE_KEY, JSON.stringify(saved))
   } catch {
     /* storage full or unavailable: edits last for this page only */
   }
 }
 
-const summarize = (s: EventSummary, plan: PlanData): EventSummary => ({
+export const summarize = (s: EventSummary, plan: PlanData): EventSummary => ({
   ...s,
   boothCount: plan.booths.length,
   openCount: plan.booths.filter((b) => b.status === 'open').length,
@@ -50,6 +53,17 @@ const summarize = (s: EventSummary, plan: PlanData): EventSummary => ({
 let events = load()
 const blobs = new Map<string, string>()
 const find = (id: string) => events.find((e) => e.plan.event.id === id)
+
+/** The demo store, for the event setup source. */
+export const demoStore = {
+  all: () => events,
+  get: (id: string) => find(id) ?? null,
+  put(next: DemoEvent) {
+    const exists = !!find(next.plan.event.id)
+    events = exists ? events.map((e) => (e.plan.event.id === next.plan.event.id ? next : e)) : [...events, next]
+    persist(next)
+  },
+}
 
 /** Apply a layout the way save_floor_plan does: renumber, derive, keep bookings. */
 export function applyLayout(plan: PlanData, layout: EdLayout): PlanData {
@@ -98,16 +112,14 @@ export const demoSource: PlanSource = {
     if (!hit) throw new Error('Event not found')
     if (plan.floor.version !== hit.plan.floor.version) throw new Error('This plan was changed in another tab. Reload to see the changes.')
     const next = applyLayout(hit.plan, layout)
-    events = events.map((e) => (e === hit ? { ...e, plan: next, summary: summarize(e.summary, next) } : e))
-    persist(next)
+    demoStore.put({ ...hit, plan: next, summary: summarize(hit.summary, next) })
     return { version: next.floor.version }
   },
   async lockNumbers(plan) {
     const hit = find(plan.event.id)
     if (!hit) throw new Error('Event not found')
     const next = { ...hit.plan, floor: { ...hit.plan.floor, numbersLocked: true, version: new Date().toISOString() } }
-    events = events.map((e) => (e === hit ? { ...e, plan: next } : e))
-    persist(next)
+    demoStore.put({ ...hit, plan: next })
     return { version: next.floor.version }
   },
   async uploadBackground(plan, file) {
