@@ -1,4 +1,4 @@
-# CLAUDE.md — Booths (working name)
+# CLAUDE.md — SOUQOS
 
 Read `PLAN.md` first. Work milestone by milestone (M0 → M11); finish the acceptance check of one before starting the next. At the start of each milestone, write a short plan in the PR/commit description and list what you'll change.
 
@@ -19,12 +19,12 @@ Vite + React + TypeScript + Tailwind v4 + shadcn/ui · Supabase (standalone repo
 - Every render and download shows the reference-only disclaimer from PLAN.md §5.
 
 ## Design rules
-- Components use semantic tokens only (`bg-surface`, `text-fg-muted`, `border-line`, `bg-primary`…). Colours, fonts and radii live in one theme file (`src/styles/themes/`); see `docs/design-system.md`. No raw hex or palette names in components (lint enforces it). The PLAN.md §2 palette is the current theme, `warm`.
-- Headings in Cormorant Garamond, UI in Inter, numbers `tabular-nums`.
+- Components use semantic tokens only (`bg-surface`, `text-fg-muted`, `border-line`, `bg-primary`…). Colours, fonts and radii live in one theme file (`src/styles/themes/`); see `docs/design-system.md`. No raw hex or palette names in components (lint enforces it). The brand guide is `docs/SOUQOS-DESIGN.md`; the theme is `src/styles/themes/souqos.css` (light and dark).
+- Headings in Plus Jakarta Sans 700, UI in Inter, numbers `tabular-nums`. The logo only through `src/components/brand/Logo.tsx`.
 - Mobile-first: every vendor screen must work at 390px. Touch targets ≥ 44px.
 - Arabic-ready: logical CSS properties only (`ms-`, `me-`, `ps-`, `pe-`, `start`, `end`); all strings through i18n.
-- Calm and high-end: generous spacing, thin borders, soft shadows, no gradients, no emoji, no bright UI colours. The vendor's own brand colours are the only exception, inside their booth.
-- Real buttons, links and labelled inputs; visible focus (champagne ring); text contrast ≥ 4.5:1.
+- Calm and precise: generous spacing, thin borders, soft shadows, no gradients, no emoji. Green is reserved for the primary action, success, selection and the lit booth; never a page or card background. The vendor's own brand colours appear only inside their booth.
+- Real buttons, links and labelled inputs; visible focus (green ring); text contrast ≥ 4.5:1.
 
 ## 3D booth designer
 - For design and procurement only (vendor visualisation + contractor/supplier reference). Do not build virtual booths, product catalogues or online purchasing; those are on hold.
@@ -42,6 +42,6 @@ Vite + React + TypeScript + Tailwind v4 + shadcn/ui · Supabase (standalone repo
 
 ## Before marking a milestone done
 - Typecheck and lint clean; `npm test` and `npm run test:db` pass (RLS tests included).
-- Rebuild and republish the preview (`npm run build:preview`, artifact "Booths — app preview").
-- Check the vendor screens at 390px and the organizer screens at 1440px.
+- Rebuild and republish the preview (`npm run build:preview`, artifact "SOUQOS — app preview").
+- Check the vendor screens at 390px and the organizer screens at 1440px, in light and dark.
 - Update PLAN.md: tick the milestone, note any decision made.

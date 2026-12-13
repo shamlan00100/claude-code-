@@ -402,7 +402,7 @@ export function PhotosEditor({ profile, onChange }: { profile: VendorProfile; on
 
 // ───────────────────────── Documents ─────────────────────────
 
-const STATUS_TONE = { valid: 'success', expiring: 'accent', expired: 'danger', noExpiry: 'neutral' } as const
+const STATUS_TONE = { valid: 'success', expiring: 'warning', expired: 'danger', noExpiry: 'neutral' } as const
 
 export function docLabel(t: (k: string) => string, type: string) {
   return (DOC_TYPES as readonly string[]).includes(type) ? t(`setup.form.docs.${type}`) : type

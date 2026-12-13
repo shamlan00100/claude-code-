@@ -1,0 +1,131 @@
+/*
+ * Theme: SOUQOS — ink navy, cool mist, signal green (docs/SOUQOS-DESIGN.md).
+ *
+ * A theme is ONE file that sets every --ds-* variable. Components never see
+ * these values: they use the semantic Tailwind tokens in ../tokens.css
+ * (bg-surface, text-fg-muted, border-line, bg-primary, bg-booth-open …).
+ * Light is the default (:root); [data-theme='souqos-dark'] overrides it.
+ */
+@import '@fontsource-variable/inter';
+@import '@fontsource/plus-jakarta-sans/latin-700.css';
+@import '@fontsource/plus-jakarta-sans/latin-ext-700.css';
+@import '@fontsource/plus-jakarta-sans/latin-800.css';
+@import '@fontsource/plus-jakarta-sans/latin-ext-800.css';
+
+:root,
+[data-theme='souqos'] {
+  color-scheme: light;
+  /* Palette (raw values; only mapped to roles below) */
+  --palette-ink-950: #0b1220;
+  --palette-ink-900: #111a2b;
+  --palette-ink-800: #1a2433;
+  --palette-ink-700: #2a3547;
+  --palette-slate-500: #5e6878;
+  --palette-slate-400: #8a94a6;
+  --palette-slate-300: #c3cad4;
+  --palette-slate-200: #d5dbe2;
+  --palette-mist-100: #e9edf1;
+  --palette-mist-50: #f4f6f8;
+  --palette-paper: #f5f7fa;
+  --palette-green-400: #4ade9b;
+  --palette-green-500: #1fc77e;
+  --palette-green-600: #12a86a;
+  --palette-green-700: #0b7a4c;
+  --palette-amber-500: #f5a524;
+  --palette-amber-700: #b45309;
+  --palette-red-400: #f0605a;
+  --palette-red-600: #c2362b;
+
+  /* Roles */
+  --ds-canvas: var(--palette-mist-50);
+  --ds-surface: #ffffff;
+  --ds-muted: var(--palette-mist-100);
+  --ds-line: var(--palette-slate-200);
+  --ds-fg: var(--palette-ink-950);
+  --ds-fg-muted: #4a5465;
+  --ds-primary: var(--palette-ink-950);
+  --ds-on-primary: #ffffff;
+  --ds-accent: var(--palette-green-600); /* selection, focus ring, active bar (fills only) */
+  --ds-accent-2: var(--palette-green-700); /* green text and links on light */
+  --ds-success: var(--palette-green-700);
+  --ds-danger: var(--palette-red-600);
+  --ds-warning: var(--palette-amber-700);
+
+  /* Brand bar (app header) stays ink in both themes */
+  --ds-bar: var(--palette-ink-950);
+  --ds-on-bar: var(--palette-paper);
+  --ds-on-bar-muted: var(--palette-slate-400);
+  --ds-bar-track: var(--palette-ink-800);
+  --ds-bar-active: #ffffff;
+  --ds-on-bar-active: var(--palette-ink-950);
+
+  /* Logo */
+  --ds-brand-ink: var(--palette-ink-950);
+  --ds-brand-paper: var(--palette-paper);
+  --ds-brand-green: var(--palette-green-600);
+  --ds-brand-green-text: var(--palette-green-600);
+  --ds-brand-lit: var(--palette-green-500);
+  --ds-on-brand-green: var(--palette-ink-950); /* text on the green accent CTA, both themes */ /* the lit booth on the ink tile and the brand bar */
+
+  /* Floor-plan booths */
+  --ds-booth-open-bg: #ffffff;
+  --ds-booth-open-border: var(--palette-slate-300);
+  --ds-booth-prime-bg: #fff7e8;
+  --ds-booth-prime-border: var(--palette-amber-700);
+  --ds-booth-taken-bg: var(--palette-mist-100);
+  --ds-booth-taken-fg: var(--palette-slate-500);
+  --ds-booth-selected-bg: var(--palette-green-500);
+  --ds-booth-selected-fg: var(--palette-ink-950);
+  --ds-booth-front: var(--palette-ink-950);
+
+  /* Type */
+  --ds-font-brand: 'Plus Jakarta Sans', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --ds-font-display: 'Plus Jakarta Sans', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --ds-font-display-weight: 700;
+  --ds-font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+
+  /* Shape, depth, motion */
+  --ds-radius-card: 12px;
+  --ds-radius-control: 10px;
+  --ds-radius-chip: 999px;
+  --ds-radius-booth: 6px;
+  --ds-shadow-raised: 0 1px 2px rgb(11 18 32 / 0.06), 0 8px 24px -12px rgb(11 18 32 / 0.18);
+  --ds-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ds-duration: 180ms;
+}
+
+[data-theme='souqos-dark'] {
+  color-scheme: dark;
+  --ds-canvas: var(--palette-ink-950);
+  --ds-surface: var(--palette-ink-900);
+  --ds-muted: var(--palette-ink-800);
+  --ds-line: var(--palette-ink-700);
+  --ds-fg: var(--palette-paper);
+  --ds-fg-muted: var(--palette-slate-400);
+  --ds-primary: var(--palette-green-500);
+  --ds-on-primary: var(--palette-ink-950);
+  --ds-accent: var(--palette-green-500);
+  --ds-accent-2: var(--palette-green-400);
+  --ds-success: var(--palette-green-400);
+  --ds-danger: var(--palette-red-400);
+  --ds-warning: var(--palette-amber-500);
+
+  --ds-bar: var(--palette-ink-950);
+  --ds-bar-track: var(--palette-ink-800);
+  --ds-bar-active: var(--palette-ink-700);
+  --ds-on-bar-active: var(--palette-paper);
+
+  --ds-brand-ink: var(--palette-ink-800);
+  --ds-brand-green: var(--palette-green-500);
+  --ds-brand-green-text: var(--palette-green-500);
+
+  --ds-booth-open-bg: var(--palette-ink-900);
+  --ds-booth-open-border: var(--palette-ink-700);
+  --ds-booth-prime-bg: #2a2212;
+  --ds-booth-prime-border: var(--palette-amber-500);
+  --ds-booth-taken-bg: var(--palette-ink-800);
+  --ds-booth-taken-fg: var(--palette-slate-400);
+  --ds-booth-front: var(--palette-paper);
+
+  --ds-shadow-raised: 0 0 0 1px var(--palette-ink-700), 0 12px 32px -16px rgb(0 0 0 / 0.6);
+}

@@ -13,7 +13,7 @@ import { cn } from '@/lib/utils'
 import { boothFree, byLabel, checkAward, clashAt, depositFor, flagsFor, onTimeRate, queueFor, vendorOf } from './logic'
 import type { Decision, DeskBooth, DeskData, DeskRequest } from './types'
 
-const STATUS_TONE = { submitted: 'accent', waitlisted: 'neutral', awarded: 'success', declined: 'danger', withdrawn: 'neutral', draft: 'neutral' } as const
+const STATUS_TONE = { submitted: 'warning', waitlisted: 'neutral', awarded: 'success', declined: 'danger', withdrawn: 'neutral', draft: 'neutral' } as const
 
 export function RequestStatusChip({ status }: { status: DeskRequest['status'] }) {
   const { t } = useTranslation()
@@ -63,7 +63,7 @@ function Flags({ d, r }: { d: DeskData; r: DeskRequest }) {
     <ul className="flex flex-wrap gap-2" aria-label={t('desk.card.flags')}>
       {flags.map((f) => (
         <li key={f.code}>
-          <Chip tone={f.tone === 'warn' ? 'danger' : 'neutral'}>{t(`desk.flags.${f.code}`, { detail: f.detail ?? '' })}</Chip>
+          <Chip tone={f.tone === 'warn' ? 'warning' : 'neutral'}>{t(`desk.flags.${f.code}`, { detail: f.detail ?? '' })}</Chip>
         </li>
       ))}
     </ul>
@@ -189,7 +189,7 @@ export function VendorCard({ d, r, booth, rank, busy, onAct, headingLevel: H = '
       {v.description && <p className="text-sm leading-relaxed text-fg">{v.description}</p>}
       <Flags d={d} r={r} />
       {clash && (
-        <p className={cn('rounded-control border p-3 text-sm text-fg', clash.rule === 'block' ? 'border-danger/50 bg-danger/5' : 'border-accent/50 bg-accent/10')}>
+        <p className={cn('rounded-control border p-3 text-sm text-fg', clash.rule === 'block' ? 'border-danger/50 bg-danger/5' : 'border-warning/50 bg-warning/10')}>
           {t(clash.rule === 'block' ? 'desk.card.clashBlock' : 'desk.card.clashWarn', { label: clash.label, category: v.category })}
         </p>
       )}

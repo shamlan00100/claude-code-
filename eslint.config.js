@@ -23,8 +23,8 @@ export default tseslint.config(
         },
         {
           selector:
-            'Literal[value=/(^|[\\s:])(bg|text|border|ring|fill|stroke|decoration|outline|from|to|via|shadow)-(white|black|gray|slate|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|ivory|sand|ink|champagne|oak|sage|clay)(\\b|-)/]',
-          message: 'Use semantic colour tokens (canvas, surface, muted, line, fg, fg-muted, primary, on-primary, accent, accent-2, success, danger). See docs/design-system.md.',
+            'Literal[value=/(^|[\\s:])(bg|text|border|ring|fill|stroke|decoration|outline|from|to|via|shadow)-(white|black|gray|slate|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|ivory|sand|ink|champagne|oak|sage|clay|mist|paper|navy)(\\b|-)/]',
+          message: 'Use semantic colour tokens (canvas, surface, muted, line, fg, fg-muted, primary, on-primary, accent, accent-2, success, warning, danger, bar, booth-*, brand-*). See docs/design-system.md.',
         },
         {
           selector: 'Literal[value=/#[0-9a-fA-F]{3,8}\\b/]',

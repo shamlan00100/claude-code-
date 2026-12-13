@@ -42,7 +42,7 @@ function useIsDesktop() {
 const toggle = (on: boolean) =>
   cn(
     'inline-flex min-h-11 items-center gap-1.5 rounded-chip border px-3.5 text-sm font-medium transition-colors',
-    on ? 'border-primary bg-primary text-on-primary' : 'border-line bg-surface text-fg hover:bg-muted',
+    on ? 'border-fg bg-fg text-canvas' : 'border-line bg-surface text-fg hover:bg-muted',
   )
 
 /** Read-only floor plan: filters, layers, zoom, and the booth detail panel. */
@@ -192,15 +192,15 @@ export function FloorPlanView({ plan, viewer, myCategory, renderAction, ranks }:
 
 function Legend({ showFootfall, hasZones }: { showFootfall: boolean; hasZones: boolean }) {
   const { t } = useTranslation()
-  const swatch = 'inline-block size-3.5 rounded-[4px] border'
+  const swatch = 'inline-block size-3.5 rounded-[3px] border-[1.5px]'
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line px-4 py-3 text-xs text-fg-muted">
       <span className="sr-only">{t('plan.legend.title')}</span>
-      <span className="flex items-center gap-1.5"><span className={cn(swatch, 'border-fg-muted bg-surface')} />{t('plan.legend.standard')}</span>
-      <span className="flex items-center gap-1.5"><span className={cn(swatch, 'border-accent bg-accent/30')} />{t('plan.legend.prime')}</span>
-      <span className="flex items-center gap-1.5"><span className={cn(swatch, 'border-primary bg-primary')} />{t('plan.legend.selected')}</span>
-      <span className="flex items-center gap-1.5"><span className={cn(swatch, 'border-line bg-muted')} />{t('plan.legend.taken')}</span>
-      <span className="flex items-center gap-1.5"><span className="inline-block h-0.5 w-4 rounded-chip bg-fg" />{t('plan.legend.front')}</span>
+      <span className="flex items-center gap-1.5"><span className={cn(swatch, 'border-booth-open-line bg-booth-open')} />{t('plan.legend.standard')}</span>
+      <span className="flex items-center gap-1.5"><span className={cn(swatch, 'border-booth-prime-line bg-booth-prime')} />{t('plan.legend.prime')}</span>
+      <span className="flex items-center gap-1.5"><span className={cn(swatch, 'border-booth-selected bg-booth-selected')} />{t('plan.legend.selected')}</span>
+      <span className="flex items-center gap-1.5"><span className={cn(swatch, 'border-booth-taken bg-booth-taken')} />{t('plan.legend.taken')}</span>
+      <span className="flex items-center gap-1.5"><span className="inline-block h-0.5 w-4 rounded-chip bg-booth-front" />{t('plan.legend.front')}</span>
       {hasZones && (
         <span className="flex items-center gap-1.5"><span className={cn(swatch, 'border-dashed border-accent-2/60 bg-accent-2/5')} />{t('plan.legend.zone')}</span>
       )}

@@ -1,31 +1,28 @@
-# Design system: how to swap it
+# Design system: SOUQOS
+
+The brand guide is [`SOUQOS-DESIGN.md`](./SOUQOS-DESIGN.md): palette, type, logo rules and how each
+component should look. This page explains how the code applies it.
 
 The app has no colours, fonts or radii of its own. Every component asks for a **role**
-(`bg-surface`, `text-fg-muted`, `border-line`, `bg-primary`…). A **theme file** says what
-each role looks like. A new brand or design system is a new theme file — no component changes.
+(`bg-surface`, `text-fg-muted`, `border-line`, `bg-primary`…). The **theme file** says what each
+role looks like, in light and in dark.
 
 ```
 src/styles/
-  tokens.css          roles → Tailwind utilities (rarely changes)
-  themes/warm.css    the current look: palette, fonts, radii, shadow, motion
-  themes/neutral.css  a plain sample that proves the swap works
-  index.css           imports Tailwind, tokens and themes
+  tokens.css            roles → Tailwind utilities (rarely changes)
+  themes/souqos.css     palette, light roles on :root, dark roles on [data-theme='souqos-dark'], fonts, radii
+  index.css             imports Tailwind, tokens and the theme
+src/lib/theme.ts        Light / Dark / System preference (saved in localStorage)
+src/components/brand/   Logo.tsx: SouqosMark, SouqosIcon, SouqosWordmark, SouqosLockup
+public/                 favicon.svg, brand/*.svg, PWA icons, manifest.webmanifest
 ```
 
-## Adopt a new design system
+## Light, dark and system
 
-1. Copy `src/styles/themes/warm.css` to `src/styles/themes/<name>.css`.
-2. Change the values: palette, the role mapping (`--ds-*`), fonts (add the `@fontsource` import
-   or `@font-face` at the top), radii, shadow, easing.
-3. Make it the default: in `src/styles/index.css` import it first, and use `:root, [data-theme='<name>']`
-   as its selector (and drop `:root` from the old one). Add the name to `THEMES` in `src/lib/theme.ts`.
-4. Open `/design` (the style guide) and switch to it. Every screen uses the same tokens, so what
-   looks right there looks right everywhere.
-5. Check contrast: `fg-muted` on `canvas` and `on-primary` on `primary` must be at least 4.5:1.
-
-If the new system needs a role the app doesn't have (say a second surface level), add it in three
-places: `--ds-<role>` in every theme, `--color-<role>` in `tokens.css`, and a swatch in
-`src/app/DesignPage.tsx`.
+`applyTheme(pref)` sets `<html data-theme>` to `souqos` or `souqos-dark`. "System" follows
+`prefers-color-scheme` and updates when it changes. The browser bar colour (`theme-color`) follows
+the active canvas. The style guide at `/design` has the switch; it is the visual check for any
+token change.
 
 ## Roles
 
@@ -33,23 +30,36 @@ places: `--ds-<role>` in every theme, `--color-<role>` in `tokens.css`, and a sw
 | --- | --- |
 | `canvas` | Page background |
 | `surface` | Cards, inputs, sheets |
-| `muted` | Quiet fills, selected nav item |
+| `muted` | Quiet fills, selected nav item, table stripes |
 | `line` | Borders and dividers |
 | `fg` / `fg-muted` | Text / secondary text |
-| `primary` / `on-primary` | Primary buttons and the text on them |
-| `accent` | Focus ring, selection, highlights (never body text) |
-| `accent-2` | Secondary accent |
-| `success` / `danger` | Paid, confirmed / overdue, clashes, errors |
+| `primary` / `on-primary` | Primary buttons (ink in light, green in dark) |
+| `accent` | Focus ring, selection, active tab bar (fills only; never text on light) |
+| `accent-2` | Green text and links |
+| `success` / `warning` / `danger` | Paid, confirmed / due, expiring, caps reached / errors, overdue, clashes |
+| `bar`, `on-bar`, `on-bar-muted`, `bar-track` | The ink brand bar at the top of every app screen, in both themes |
+| `brand-ink`, `brand-paper`, `brand-green`, `brand-green-text`, `brand-lit`, `on-brand-green` | Logo, and the green call to action (`Button variant="accent"`) |
+| `booth-open`, `booth-prime`, `booth-taken`, `booth-selected` (+ `-line`, `-fg`), `booth-front` | Floor-plan booths. Selected = the logo's lit booth |
 
-Fonts: `font-display` (headings) and `font-sans` (UI). Shape: `rounded-card`, `rounded-control`,
-`rounded-chip`, `shadow-raised`.
+Green is never a page or card background. Status always pairs colour with a word.
+
+Fonts: `font-brand` (logo only), `font-display` (headings, Plus Jakarta Sans 700, −0.02em) and
+`font-sans` (Inter). Shape: `rounded-card`, `rounded-control`, `rounded-chip`, `rounded-booth`,
+`shadow-raised`.
+
+## Changing it
+
+- New values: edit `themes/souqos.css` only.
+- A new role: add `--ds-<role>` in the theme (both blocks if it differs in dark), `--color-<role>`
+  in `tokens.css`, and a swatch in `src/app/DesignPage.tsx`.
+- Check contrast in both themes: body and muted text ≥ 4.5:1, large text and borders ≥ 3:1.
 
 ## Guard rails
 
 - Tailwind's default palette is switched off, so `bg-blue-500` produces nothing.
 - ESLint rejects raw hex values and palette names in components, and physical left/right
   utilities (use `ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-` so Arabic works).
-- The brand name lives in one string: `brand.name` in `src/i18n/locales/en.json`, shown by
-  `src/components/layout/Wordmark.tsx`. Swap that component for a logo when there is one.
-- The vendor's own brand colours (booth designer, M9) are data, not theme: they apply inside the
-  booth only.
+- The brand name lives in `brand.name` in `src/i18n/locales/en.json`; the logo only in `Logo.tsx`.
+  Never redraw the mark elsewhere or use a PNG of it in the app.
+- The 3D booth designer keeps its warm, muted materials, and the vendor's own colours and logo are
+  data, not theme: they apply inside the booth only.

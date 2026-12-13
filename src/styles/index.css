@@ -1,8 +1,7 @@
 @import 'tailwindcss';
 @import './tokens.css';
-/* Themes: the first one is the default (:root). Add or replace files here. */
-@import './themes/warm.css';
-@import './themes/neutral.css';
+/* Theme: one file sets every --ds-* value (light on :root, dark on [data-theme='souqos-dark']). */
+@import './themes/souqos.css';
 
 @layer base {
   html {
@@ -20,11 +19,15 @@
   h3 {
     font-family: var(--font-display);
     font-weight: var(--ds-font-display-weight);
-    letter-spacing: -0.01em;
+    letter-spacing: -0.02em;
   }
   :focus-visible {
     outline: 2px solid var(--color-accent);
     outline-offset: 2px;
+  }
+  .font-display {
+    font-weight: var(--ds-font-display-weight);
+    letter-spacing: -0.02em;
   }
   @media (prefers-reduced-motion: reduce) {
     *,
@@ -34,4 +37,17 @@
       animation-duration: 0ms !important;
     }
   }
+}
+
+@keyframes souqos-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.6;
+  }
+}
+.souqos-pulse {
+  animation: souqos-pulse 1.2s ease-in-out infinite;
 }

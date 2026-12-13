@@ -109,7 +109,7 @@ export function PlanStep({ s, plan }: StepProps) {
         ))}
       </dl>
       <div className="flex flex-wrap gap-2">
-        {plan.approximate && <Chip tone="accent">{t('setup.plan.approximate')}</Chip>}
+        {plan.approximate && <Chip tone="warning">{t('setup.plan.approximate')}</Chip>}
         {plan.numbersLocked && <Chip tone="success">{t('setup.plan.locked')}</Chip>}
       </div>
       {plan.approximate && (
@@ -178,7 +178,7 @@ export function BoothsStep({ s, set, plan, onApplySuggested }: StepProps & { onA
           })}
         </ul>
         {plan && plan.unpricedCount > 0 && s.tiers.length > 0 && (
-          <div className="flex flex-col gap-3 rounded-control border border-accent/50 bg-accent/10 p-4">
+          <div className="flex flex-col gap-3 rounded-control border border-warning/50 bg-warning/10 p-4">
             <p className="flex gap-2 text-sm text-fg">
               <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
               {t('setup.booths.unpriced', { count: plan.unpricedCount })}

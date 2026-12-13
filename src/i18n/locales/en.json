@@ -1,6 +1,8 @@
 {
   "brand": {
-    "name": "Booths",
+    "name": "SOUQOS",
+    "descriptor": "Event & market operations OS",
+    "home": "SOUQOS home",
     "tagline": "Draw the hall once. Vendors pick, pay for and design their booth from a link."
   },
   "common": {
@@ -47,7 +49,8 @@
       "verifyFailed": "That code didn't work. It may have expired — request a new one and try again.",
       "notConfigured": "Sign-in isn't connected to a backend yet. Add the Supabase URL and key to .env.local."
     },
-    "devMode": "Local dev mode: no backend configured. Use code {{code}}."
+    "devMode": "Local dev mode: no backend configured. Use code {{code}}.",
+    "backHome": "Back to home"
   },
   "roles": {
     "switchLabel": "Switch area",
@@ -71,7 +74,16 @@
       "subtitle": "Your organization's events and their floor plans.",
       "setupLink": "Event setup"
     },
-    "placeholder": "This area is part of a later milestone."
+    "placeholder": "This area is part of a later milestone.",
+    "plans": {
+      "subtitle": "Every event's floor plan. Open one to look around, or edit it to move booths, zones and landmarks.",
+      "booths_one": "{{count}} booth",
+      "booths_other": "{{count}} booths",
+      "empty": "No booths yet",
+      "view": "View plan",
+      "edit": "Edit plan",
+      "draw": "Draw plan"
+    }
   },
   "vendor": {
     "nav": {
@@ -95,11 +107,12 @@
   },
   "design": {
     "title": "Style guide",
-    "intro": "Every screen is built from these tokens and components. Switch the theme to see the whole app re-skin from one file.",
+    "intro": "Every screen is built from these tokens and components, set in one theme file. Switch between light and dark to check both.",
     "themeLabel": "Theme",
     "themes": {
-      "warm": "Warm (default)",
-      "neutral": "Neutral (sample)"
+      "light": "Light",
+      "dark": "Dark",
+      "system": "System"
     },
     "colours": "Colour roles",
     "roles": {
@@ -111,18 +124,19 @@
       "fg-muted": "Secondary text",
       "primary": "Primary action",
       "on-primary": "Text on primary",
-      "accent": "Focus and selection",
-      "accent-2": "Secondary accent",
+      "accent": "Selection, focus, lit booth",
+      "accent-2": "Green text and links",
       "success": "Paid, confirmed",
-      "danger": "Overdue, clashes"
+      "danger": "Errors, overdue, clashes",
+      "warning": "Due, expiring, caps reached"
     },
     "type": "Type",
     "displaySample": "Lamah Winter Market",
-    "bodySample": "Hall B, Saar Pavilion · 15–17 Jan 2027. Applications close 20 Dec 2026.",
+    "bodySample": "Hall B, Saar Pavilion · 15–17 Jan 2027. Applications close 4 Jan 2027.",
     "numbersSample": "Numbers use tabular figures",
     "components": "Components",
     "buttons": "Buttons",
-    "primary": "Send request",
+    "primary": "Save and continue",
     "secondary": "Save draft",
     "ghost": "Cancel",
     "link": "View invoice",
@@ -139,13 +153,41 @@
     "status": {
       "open": "Open",
       "paid": "Paid",
+      "due": "Due",
       "overdue": "Overdue",
+      "yours": "Yours",
       "held": "Held"
     },
     "money": "Money",
     "emptyTitle": "No requests yet",
     "emptyBody": "Pick up to three booths on the floor plan to send your first request.",
-    "openGuide": "Style guide"
+    "openGuide": "Style guide",
+    "logo": "Logo",
+    "logoParts": {
+      "lockup": "Lockup (headers)",
+      "icon": "Icon, 16 to 64 px",
+      "mark": "Mark",
+      "loading": "Loading"
+    },
+    "booths": "Floor-plan booths",
+    "boothStates": {
+      "open": "Available",
+      "prime": "Prime",
+      "taken": "Taken",
+      "selected": "Yours / selected"
+    },
+    "accentCta": "Send request",
+    "destructive": "Remove booth",
+    "filters": "Filter booths",
+    "filter": {
+      "open": "Open",
+      "prime": "Prime",
+      "corner": "Corner"
+    },
+    "kpi": {
+      "collected": "Collected",
+      "overdue": "Overdue invoices"
+    }
   },
   "plan": {
     "back": "All events",

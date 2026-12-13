@@ -20,48 +20,53 @@ export function OrgShell() {
   const { t } = useTranslation()
   const { session, signOut } = useAuth()
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[264px_1fr]">
+    <div className="min-h-dvh">
       <SkipLink />
-      <aside className="border-b border-line bg-canvas pt-[env(safe-area-inset-top)] lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:border-b-0 lg:border-e">
-        <div className="flex items-center justify-between gap-3 px-5 py-3 lg:px-6 lg:py-6">
-          <Wordmark to="/org" />
-          <RoleSwitch current="org" className="lg:hidden" />
+      {/* Brand bar: ink in both themes. */}
+      <header className="sticky top-0 z-30 bg-bar pt-[env(safe-area-inset-top)] text-on-bar">
+        <div className="flex h-16 items-center justify-between gap-3 px-5 lg:px-6">
+          <Wordmark to="/org" tone="onInk" />
+          <div className="flex items-center gap-2">
+            <RoleSwitch current="org" onBar />
+            <p className="hidden max-w-56 truncate text-xs text-on-bar-muted lg:block" dir="ltr">
+              {session?.email ?? session?.phone}
+            </p>
+            <Button variant="ghost" size="icon" onClick={() => void signOut()} aria-label={t('common.signOut')} className="text-on-bar hover:bg-bar-track">
+              <LogOut aria-hidden />
+            </Button>
+          </div>
         </div>
-        <nav aria-label={t('roles.organizer')} className="overflow-x-auto px-3 pb-3 lg:flex-1 lg:px-4">
-          <ul className="flex gap-1 lg:flex-col">
-            {NAV.map(({ to, key, icon: Icon, ...rest }) => (
-              <li key={key}>
-                <NavLink
-                  to={to}
-                  end={'end' in rest}
-                  className={({ isActive }) =>
-                    cn(
-                      'flex min-h-11 items-center gap-3 whitespace-nowrap rounded-control px-3 text-sm transition-colors',
-                      isActive ? 'bg-muted font-medium text-fg' : 'text-fg-muted hover:bg-muted/50 hover:text-fg',
-                    )
-                  }
-                >
-                  <Icon className="size-4" aria-hidden />
-                  {t(`org.nav.${key}`)}
-                </NavLink>
-              </li>
-            ))}
-          </ul>
-        </nav>
-        <div className="hidden flex-col gap-3 border-t border-line p-4 lg:flex">
-          <RoleSwitch current="org" className="w-fit" />
-          <p className="truncate text-xs text-fg-muted" dir="ltr">
-            {session?.email ?? session?.phone}
-          </p>
-          <Button variant="ghost" onClick={() => void signOut()} className="justify-start px-3">
-            <LogOut aria-hidden />
-            {t('common.signOut')}
-          </Button>
-        </div>
-      </aside>
-      <main id="main" className="mx-auto w-full max-w-6xl px-5 py-8 lg:px-12 lg:py-12">
-        <Outlet />
-      </main>
+      </header>
+      <div className="lg:grid lg:grid-cols-[248px_minmax(0,1fr)]">
+        <aside className="border-b border-line bg-surface lg:sticky lg:top-16 lg:h-[calc(100dvh-4rem)] lg:border-e lg:border-b-0">
+          <nav aria-label={t('roles.organizer')} className="overflow-x-auto px-3 py-2 lg:px-3 lg:py-5">
+            <ul className="flex gap-1 lg:flex-col">
+              {NAV.map(({ to, key, icon: Icon, ...rest }) => (
+                <li key={key}>
+                  <NavLink
+                    to={to}
+                    end={'end' in rest}
+                    className={({ isActive }) =>
+                      cn(
+                        'relative flex min-h-11 items-center gap-3 whitespace-nowrap rounded-control px-3 text-sm transition-colors',
+                        isActive
+                          ? 'bg-muted font-medium text-fg after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:rounded-chip after:bg-accent lg:after:inset-x-auto lg:after:inset-y-2.5 lg:after:start-0 lg:after:h-auto lg:after:w-0.5'
+                          : 'text-fg-muted hover:bg-muted/60 hover:text-fg',
+                      )
+                    }
+                  >
+                    <Icon className="size-4" aria-hidden />
+                    {t(`org.nav.${key}`)}
+                  </NavLink>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </aside>
+        <main id="main" className="mx-auto w-full max-w-6xl px-5 py-8 lg:px-12 lg:py-12">
+          <Outlet />
+        </main>
+      </div>
     </div>
   )
 }

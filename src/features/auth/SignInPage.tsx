@@ -8,6 +8,7 @@ import { useAuth } from './auth-context'
 import { OtpForm } from './OtpForm'
 import { DEV_OTP } from './adapters'
 import type { Area } from './types'
+import { SouqosLockup } from '@/components/brand/Logo'
 
 export function SignInPage({ area }: { area: Area }) {
   const { t } = useTranslation()
@@ -26,9 +27,12 @@ export function SignInPage({ area }: { area: Area }) {
         className="-ms-2 inline-flex min-h-11 w-fit items-center gap-2 rounded-control px-2 text-sm text-fg-muted hover:text-fg"
       >
         <ArrowLeft className="size-4 rtl:rotate-180" aria-hidden />
-        {t('brand.name')}
+        {t('auth.backHome')}
       </Link>
-      <Card className="mt-6 sm:mt-16">
+      <div className="mt-6 sm:mt-14">
+        <SouqosLockup size={28} tagline={t('brand.descriptor')} />
+      </div>
+      <Card className="mt-6">
         <CardHeader>
           <CardTitle>{area === 'org' ? t('auth.organizerTitle') : t('auth.vendorTitle')}</CardTitle>
           <CardDescription>{area === 'org' ? t('auth.organizerBody') : t('auth.vendorBody')}</CardDescription>

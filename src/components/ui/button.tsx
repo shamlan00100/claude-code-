@@ -10,7 +10,10 @@ const buttonVariants = cva(
       variant: {
         primary: 'bg-primary text-on-primary hover:bg-primary/90',
         secondary: 'border border-line bg-surface text-fg hover:bg-muted/60',
-        ghost: 'text-fg hover:bg-muted/60',
+        ghost: 'text-fg-muted hover:bg-muted hover:text-fg',
+        // Green call to action (marketing, the vendor's "Send request"), the same in both themes.
+        accent: 'bg-brand-green font-semibold text-on-brand-green hover:bg-brand-green/90',
+        danger: 'bg-danger text-on-primary hover:bg-danger/90',
         link: 'min-h-0 px-0 text-fg underline underline-offset-4 decoration-line hover:decoration-fg',
       },
       size: {

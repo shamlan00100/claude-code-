@@ -199,7 +199,7 @@ function Desk({ d, reload }: { d: DeskData; reload: () => void }) {
           <ul className="flex flex-wrap gap-2">
             {usage.map((c) => (
               <li key={c.category}>
-                <Chip tone={c.used >= (c.cap ?? Infinity) ? 'danger' : 'neutral'} className="tabular-nums">
+                <Chip tone={c.used >= (c.cap ?? Infinity) ? 'warning' : 'neutral'} className="tabular-nums">
                   {c.category} {c.used} / {c.cap}
                 </Chip>
               </li>

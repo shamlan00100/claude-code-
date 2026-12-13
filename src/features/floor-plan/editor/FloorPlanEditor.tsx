@@ -315,7 +315,7 @@ export function FloorPlanEditor({ plan: initialPlan }: { plan: PlanData }) {
                       aria-pressed={active}
                       className={cn(
                         'min-h-11 w-full cursor-grab rounded-control border px-2 text-xs font-medium',
-                        active ? 'border-primary bg-primary text-on-primary' : 'border-line bg-surface text-fg hover:bg-muted',
+                        active ? 'border-fg bg-fg text-canvas' : 'border-line bg-surface text-fg hover:bg-muted',
                       )}
                     >
                       {t(`plan.landmarks.${k.kind}`) || t('editor.otherLandmark')}

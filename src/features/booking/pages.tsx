@@ -386,7 +386,7 @@ function RequestForm({ plan, terms, request, docs, onDocs, onSent }: { plan: Pla
         )}
         {error && <p role="alert" className="text-sm text-danger">{error}</p>}
         {editable && !closed && (
-          <Button className="w-full sm:w-fit" disabled={busy} onClick={send}>
+          <Button variant="accent" className="w-full sm:w-fit" disabled={busy} onClick={send}>
             {busy ? `${t('booking.form.sending')}…` : request?.status === 'submitted' ? t('booking.form.update') : terms.mode === 'instant' ? t('booking.form.book') : t('booking.form.send')}
           </Button>
         )}

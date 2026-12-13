@@ -218,35 +218,48 @@ export const PlanCanvas = memo(function PlanCanvas({
             aria-pressed={selected}
             onClick={() => onSelect(b.id)}
             onKeyDown={(e) => key(e, b.id)}
-            className={cn('cursor-pointer outline-none [&:focus-visible>rect:first-child]:stroke-accent', !match && !selected && 'opacity-30')}
+            className={cn('cursor-pointer outline-none [&:focus-visible>rect:first-child]:stroke-accent', !match && !selected && 'opacity-25')}
           >
             <rect
-              x={b.x + 0.06} y={b.y + 0.06} width={b.width - 0.12} height={b.depth - 0.12} rx={0.22}
-              strokeWidth={selected ? 0.16 : 0.07}
+              x={b.x + 0.06} y={b.y + 0.06} width={b.width - 0.12} height={b.depth - 0.12} rx={0.24}
+              strokeWidth={0.09}
               strokeDasharray={b.status === 'held' ? '0.3 0.2' : undefined}
               className={cn(
-                selected ? 'fill-primary stroke-primary' : b.taken || b.status === 'held' ? 'fill-muted stroke-line' : b.prime ? 'fill-accent/30 stroke-accent' : 'fill-surface stroke-fg-muted',
+                selected
+                  ? 'fill-booth-selected stroke-booth-selected'
+                  : b.taken || b.status === 'held'
+                    ? 'fill-booth-taken stroke-booth-open-line'
+                    : b.prime
+                      ? 'fill-booth-prime stroke-booth-prime-line'
+                      : 'fill-booth-open stroke-booth-open-line',
               )}
             />
-            <line {...edge} strokeWidth={0.2} strokeLinecap="round" className={selected ? 'stroke-on-primary' : 'stroke-fg'} />
+            {/* Selected halo, the same green as the logo's lit booth. */}
+            {selected && (
+              <rect
+                aria-hidden x={b.x - 0.12} y={b.y - 0.12} width={b.width + 0.24} height={b.depth + 0.24} rx={0.4}
+                fill="none" strokeWidth={0.2} className="stroke-booth-selected/40"
+              />
+            )}
+            <line {...edge} strokeWidth={0.26} strokeLinecap="round" className={selected ? 'stroke-booth-selected-fg' : 'stroke-booth-front'} />
             <text
               x={b.x + b.width / 2} y={b.y + b.depth / 2 - (b.depth >= 2.5 ? 0.15 : -0.25)} textAnchor="middle" fontSize={0.78}
-              className={cn('font-semibold tabular-nums', selected ? 'fill-on-primary' : b.taken ? 'fill-fg-muted' : 'fill-fg')}
+              className={cn('font-semibold tabular-nums', selected ? 'fill-booth-selected-fg' : b.taken ? 'fill-booth-taken-fg' : 'fill-fg')}
             >
               {b.label}
             </text>
             {b.depth >= 2.5 && (
               <text
                 x={b.x + b.width / 2} y={b.y + b.depth / 2 + 0.75} textAnchor="middle" fontSize={0.58}
-                className={cn('tabular-nums', selected ? 'fill-on-primary' : 'fill-fg-muted')}
+                className={cn('tabular-nums', selected ? 'fill-booth-selected-fg' : b.taken ? 'fill-booth-taken-fg' : 'fill-fg-muted')}
               >
                 {b.taken ? short : b.priceFils !== null ? shortPrice(b.priceFils) : ''}
               </text>
             )}
             {ranks?.[b.id] !== undefined && (
               <g aria-hidden>
-                <circle cx={b.x + 0.7} cy={b.y + 0.7} r={0.62} strokeWidth={0.1} className="fill-accent stroke-surface" />
-                <text x={b.x + 0.7} y={b.y + 0.98} textAnchor="middle" fontSize={0.8} className="fill-fg font-semibold tabular-nums">
+                <circle cx={b.x + 0.7} cy={b.y + 0.7} r={0.62} strokeWidth={0.1} className="fill-primary stroke-surface" />
+                <text x={b.x + 0.7} y={b.y + 0.98} textAnchor="middle" fontSize={0.8} className="fill-on-primary font-semibold tabular-nums">
                   {ranks[b.id]}
                 </text>
               </g>

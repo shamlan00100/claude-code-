@@ -56,10 +56,10 @@ export function OnboardingPage() {
   return (
     <div className="flex min-h-dvh flex-col">
       <SkipLink />
-      <header className="border-b border-line bg-canvas pt-[env(safe-area-inset-top)]">
-        <div className="mx-auto flex max-w-xl items-center justify-between gap-3 px-4 py-1">
-          <Wordmark to="/v/welcome" />
-          <p className="text-sm text-fg-muted tabular-nums">{t('onboarding.stepOf', { n: index + 1, total: ONBOARDING_STEPS.length })}</p>
+      <header className="bg-bar pt-[env(safe-area-inset-top)] text-on-bar">
+        <div className="mx-auto flex h-14 max-w-xl items-center justify-between gap-3 px-4">
+          <Wordmark to="/v/welcome" tone="onInk" />
+          <p className="text-sm text-on-bar-muted tabular-nums">{t('onboarding.stepOf', { n: index + 1, total: ONBOARDING_STEPS.length })}</p>
         </div>
       </header>
       <main id="main" className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 px-4 pt-6 pb-16">

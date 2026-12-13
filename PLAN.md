@@ -1,4 +1,4 @@
-# Booths (working name) — Build Plan
+# SOUQOS — Build Plan
 
 Booking software for mall pop-up and bazaar organizers. Organizers draw their space once; vendors pick, pay for and design their booth from a link.
 
@@ -29,25 +29,18 @@ Reference material (read before starting):
 
 ---
 
-## 2. Design system: "refined, warm, high-end"
+## 2. Design system: SOUQOS
 
-The UI and the 3D booths share one look: quiet luxury, never loud.
+**The brand is SOUQOS**, the operating system for markets and pop-ups. The full guide is [`docs/SOUQOS-DESIGN.md`](docs/SOUQOS-DESIGN.md) and the code side is [`docs/design-system.md`](docs/design-system.md). It replaced the earlier "warm" placeholder (ivory, Cormorant, champagne) in December 2026.
 
-| Token | Value | Use |
-|---|---|---|
-| `ivory` | #F7F3EC | Page background |
-| `stone` | #E9E2D6 | Cards on ivory, dividers |
-| `sand` | #D8CDBB | Borders, disabled |
-| `ink` | #17140F | Text, primary buttons |
-| `ink-soft` | #5C554B | Secondary text (passes 4.5:1 on ivory) |
-| `champagne` | #B8955A | Accent: selected booth, highlights, focus |
-| `oak` | #9A7452 | Secondary accent, booth wood |
-| `sage` | #6F7F6A | Success / paid |
-| `clay` | #B5543A | Warnings, overdue, clashes |
-
-- Type: **Cormorant Garamond** (display headings, 600) + **Inter** (UI and body). Numbers use `tabular-nums`.
-- Radius 14 (cards), 10 (inputs/buttons), 999 (chips). Thin 1px borders in `sand`; soft shadows only on raised panels.
-- Motion: 200–300ms ease-out; camera glides in 3D; honour `prefers-reduced-motion`.
+- **Colour:**
+  - Ink navy `#0B1220`, mist greys and white.
+  - Signal green is kept for the primary action in dark mode, success, selection and focus, and the lit booth (the logo's, and the vendor's selected booth on the floor plan).
+  - Amber is for warnings, red for errors.
+  - Light and dark themes, plus a System option.
+- **Type:** Plus Jakarta Sans 700 for headings (−0.02em) and 800 for the logo; Inter for the UI; numbers `tabular-nums`.
+- **Shape:** radius 12 for cards, 10 for controls, 999 for chips, 6 for booths. 1px borders, and shadows only on raised panels. Motion 180ms ease-out; honour `prefers-reduced-motion`.
+- **Logo:** the U drawn as a small floor plan with one booth lit green (`src/components/brand/Logo.tsx`). The app header is an ink brand bar in both themes.
 - Arabic-ready from day one: CSS logical properties (`ms-*`, `pe-*`), no left/right hardcoding, all strings through i18n.
 - **Booth materials rule:** the booth's materials stay muted (oak, walnut, travertine, fluted plaster, linen, brass, matte black). **The vendor's logo and brand colours are exempt**: a bright red logo appears exactly as uploaded.
 
@@ -105,7 +98,7 @@ Each milestone ends with a working, demoable app. Don't start the next until the
   - Visitor flow is a route search on a 0.5 m grid from the entrance to the stage, food court, info desk and lounge, preferring long straight runs.
   - Data access goes through a `PlanSource` with two implementations: Supabase (RLS + the two functions) and a demo snapshot written by `scripts/gen-seed.mjs` (`src/features/floor-plan/data/demo-plans.json`), used by the preview and by dev without a backend.
   - Supabase TypeScript types are generated from the local database by `scripts/gen-types.mjs` (`npm run db:types`).
-  - The product is not called "Lamah". Working name "Booths", one string in `en.json`; "Lamah Events" is only a sample organizer.
+  - The product is not called "Lamah". Working name "Booths" (renamed **SOUQOS** in December 2026), one string in `en.json`; "Lamah Events" is only a sample organizer.
 
 ### M3 — Floor plan editor (organizer) ✅ (acceptance timing pending)
 - Upload venue plan (image/PDF), set scale by two points + real distance.

@@ -17,15 +17,39 @@
   --color-accent-2: var(--ds-accent-2);
   --color-success: var(--ds-success);
   --color-danger: var(--ds-danger);
+  --color-warning: var(--ds-warning);
+  --color-bar: var(--ds-bar);
+  --color-on-bar: var(--ds-on-bar);
+  --color-on-bar-muted: var(--ds-on-bar-muted);
+  --color-bar-track: var(--ds-bar-track);
+  --color-bar-active: var(--ds-bar-active);
+  --color-on-bar-active: var(--ds-on-bar-active);
+  --color-brand-ink: var(--ds-brand-ink);
+  --color-brand-paper: var(--ds-brand-paper);
+  --color-brand-green: var(--ds-brand-green);
+  --color-brand-green-text: var(--ds-brand-green-text);
+  --color-brand-lit: var(--ds-brand-lit);
+  --color-on-brand-green: var(--ds-on-brand-green);
+  --color-booth-open: var(--ds-booth-open-bg);
+  --color-booth-open-line: var(--ds-booth-open-border);
+  --color-booth-prime: var(--ds-booth-prime-bg);
+  --color-booth-prime-line: var(--ds-booth-prime-border);
+  --color-booth-taken: var(--ds-booth-taken-bg);
+  --color-booth-taken-fg: var(--ds-booth-taken-fg);
+  --color-booth-selected: var(--ds-booth-selected-bg);
+  --color-booth-selected-fg: var(--ds-booth-selected-fg);
+  --color-booth-front: var(--ds-booth-front);
   --color-transparent: transparent;
   --color-current: currentColor;
 
+  --font-brand: var(--ds-font-brand);
   --font-display: var(--ds-font-display);
   --font-sans: var(--ds-font-sans);
 
   --radius-card: var(--ds-radius-card);
   --radius-control: var(--ds-radius-control);
   --radius-chip: var(--ds-radius-chip);
+  --radius-booth: var(--ds-radius-booth);
 
   --shadow-raised: var(--ds-shadow-raised);
 

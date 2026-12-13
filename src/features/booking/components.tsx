@@ -10,8 +10,8 @@ import type { BoothView } from '@/features/floor-plan/plan-logic'
 import { closedReason, formatCountdown, isEditable, requestPath, secondsLeft, tracker } from './logic'
 import type { BookingTerms, MyRequest, RequestStatus } from './types'
 
-const STATUS_TONE: Record<RequestStatus, 'neutral' | 'success' | 'danger' | 'accent'> = {
-  draft: 'neutral', submitted: 'accent', awarded: 'success', waitlisted: 'neutral', declined: 'danger', withdrawn: 'neutral',
+const STATUS_TONE: Record<RequestStatus, 'neutral' | 'success' | 'danger' | 'warning'> = {
+  draft: 'neutral', submitted: 'warning', awarded: 'success', waitlisted: 'neutral', declined: 'danger', withdrawn: 'neutral',
 }
 
 export function StatusChip({ status }: { status: RequestStatus }) {
@@ -57,7 +57,7 @@ export function HoldTimer({ heldUntil, onExpire }: { heldUntil: string; onExpire
     if (left === 0) onExpire?.()
   }, [left, onExpire])
   return (
-    <p className={cn('flex items-center gap-2 rounded-control border p-3 text-sm', left > 0 ? 'border-accent/60 bg-accent/10 text-fg' : 'border-danger/40 bg-danger/5 text-fg')}>
+    <p className={cn('flex items-center gap-2 rounded-control border p-3 text-sm', left > 0 ? 'border-warning/50 bg-warning/10 text-fg' : 'border-danger/40 bg-danger/5 text-fg')}>
       <Clock aria-hidden className="size-4 shrink-0" />
       {left > 0 ? (
         <span>

@@ -390,13 +390,13 @@ export function EditorCanvas(p: Props) {
                 <rect
                   x={b.x + 0.05} y={b.y + 0.05} width={b.width - 0.1} height={b.depth - 0.1} rx={0.18}
                   className={cn(
-                    sel ? 'fill-primary/15 stroke-primary' : bad ? 'fill-danger/10 stroke-danger' : booked || b.status === 'blocked' ? 'fill-muted stroke-line' : a?.tier === 'prime' ? 'fill-accent/25 stroke-accent' : 'fill-surface stroke-fg-muted',
+                    sel ? 'fill-booth-selected/25 stroke-booth-selected' : bad ? 'fill-danger/10 stroke-danger' : booked || b.status === 'blocked' ? 'fill-booth-taken stroke-booth-open-line' : a?.tier === 'prime' ? 'fill-booth-prime stroke-booth-prime-line' : 'fill-booth-open stroke-booth-open-line',
                   )}
                   strokeWidth={stroke(sel ? 2.5 : 1)}
                   strokeDasharray={b.status === 'blocked' ? `${stroke(4)} ${stroke(3)}` : undefined}
                 />
-                <line {...edge} strokeWidth={0.18} strokeLinecap="round" className={sel ? 'stroke-primary' : 'stroke-fg'} />
-                <text x={b.x + b.width / 2} y={b.y + b.depth / 2 + 0.25} textAnchor="middle" fontSize={Math.min(0.8, b.width * 0.28)} className={cn('font-semibold tabular-nums', booked ? 'fill-fg-muted' : 'fill-fg')} pointerEvents="none">
+                <line {...edge} strokeWidth={0.22} strokeLinecap="round" className="stroke-booth-front" />
+                <text x={b.x + b.width / 2} y={b.y + b.depth / 2 + 0.25} textAnchor="middle" fontSize={Math.min(0.8, b.width * 0.28)} className={cn('font-semibold tabular-nums', booked ? 'fill-booth-taken-fg' : 'fill-fg')} pointerEvents="none">
                   {b.label}
                 </text>
               </g>

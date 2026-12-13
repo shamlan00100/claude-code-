@@ -18,10 +18,10 @@ export function PublicEventPage() {
   const apply = invite ? `/v/invite/${encodeURIComponent(invite)}` : `/v/events/${org}/${event}`
   return (
     <div className="min-h-dvh">
-      <header className="border-b border-line">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-5 py-3">
-          <Wordmark />
-          <Link to={apply} className={buttonVariants({ size: 'sm' })}>
+      <header className="bg-bar text-on-bar">
+        <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-4 px-5">
+          <Wordmark tone="onInk" />
+          <Link to={apply} className={buttonVariants({ variant: 'accent' })}>
             {t('publicEvent.apply')}
           </Link>
         </div>

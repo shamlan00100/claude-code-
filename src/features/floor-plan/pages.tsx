@@ -45,7 +45,7 @@ function EventCard({ e, to }: { e: EventSummary; to: string }) {
               <Chip tone={e.openCount ? 'success' : 'neutral'}>
                 <span className="tabular-nums">{t('plan.boothsOpen', { open: e.openCount, count: e.boothCount })}</span>
               </Chip>
-              {e.approximate && <Chip tone="accent">{t('plan.approximate')}</Chip>}
+              {e.approximate && <Chip tone="warning">{t('plan.approximate')}</Chip>}
               {e.status === 'draft' && <Chip>{t('setup.status.draft')}</Chip>}
             </div>
           </div>
@@ -92,6 +92,58 @@ function EventList({ viewer }: { viewer: Viewer }) {
 
 export const VendorEventsPage = () => <EventList viewer="vendor" />
 export const OrgEventsPage = () => <EventList viewer="org" />
+
+/** Every event's floor plan in one place, with a way to view it and a way to edit it. */
+export function OrgFloorPlansPage() {
+  const { t } = useTranslation()
+  const events = useEvents('org')
+  return (
+    <div className="flex flex-col gap-6">
+      <div>
+        <PageHeader title={t('org.nav.floorPlans')} />
+        <p className="mt-3 text-sm text-fg-muted">{t('org.plans.subtitle')}</p>
+      </div>
+      {events.status === 'loading' && <Loading />}
+      {events.status === 'error' && <ErrorNote />}
+      {events.status === 'ready' &&
+        (events.data.length ? (
+          <ul className="flex flex-col gap-3">
+            {events.data.map((e) => (
+              <li key={e.id}>
+                <Card className="flex flex-wrap items-center gap-4 p-5">
+                  <div className="min-w-0 flex-1">
+                    <h2 className="font-display text-xl leading-tight text-fg">{e.name}</h2>
+                    <p className="mt-1 text-sm text-fg-muted">
+                      {e.venueName} · {dateRange(e.startsOn, e.endsOn)}
+                    </p>
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      <Chip tone={e.boothCount ? 'neutral' : 'warning'}>
+                        <span className="tabular-nums">{e.boothCount ? t('org.plans.booths', { count: e.boothCount }) : t('org.plans.empty')}</span>
+                      </Chip>
+                      {e.approximate && <Chip tone="warning">{t('plan.approximate')}</Chip>}
+                      {e.status === 'draft' && <Chip>{t('setup.status.draft')}</Chip>}
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {e.boothCount > 0 && (
+                      <Link to={`/org/events/${e.id}/plan`} className={buttonVariants({ variant: 'secondary' })}>
+                        {t('org.plans.view')}
+                      </Link>
+                    )}
+                    <Link to={`/org/events/${e.id}/plan/edit`} className={buttonVariants()}>
+                      {e.boothCount ? t('org.plans.edit') : t('org.plans.draw')}
+                    </Link>
+                  </div>
+                </Card>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <EmptyState title={t('org.events.emptyTitle')} body={t('org.events.emptyBody')} />
+        ))}
+    </div>
+  )
+}
 
 function PlanPage({ planKey, viewer, back }: { planKey: PlanKey; viewer: Viewer; back: string }) {
   const { t } = useTranslation()
@@ -145,7 +197,7 @@ export function PlanFrame({ plan: p, viewer, back, notice, children }: { plan: P
           )}
         </div>
         {p.floor.approximate && (
-          <p className="flex gap-2 rounded-control border border-accent/50 bg-accent/10 p-3 text-sm text-fg">
+          <p className="flex gap-2 rounded-control border border-warning/50 bg-warning/10 p-3 text-sm text-fg">
             <Info aria-hidden className="mt-0.5 size-4 shrink-0" />
             <span>
               <span className="font-medium">{t('plan.approximate')}.</span>{' '}

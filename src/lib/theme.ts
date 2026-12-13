@@ -1,23 +1,51 @@
-/** Available themes — one CSS file each in src/styles/themes. The first is the default. */
-export const THEMES = ['warm', 'neutral'] as const
-export type ThemeName = (typeof THEMES)[number]
+/**
+ * Theme preference: light, dark, or follow the system. The CSS lives in
+ * src/styles/themes/souqos.css; this only sets <html data-theme>.
+ */
+export const THEME_PREFS = ['light', 'dark', 'system'] as const
+export type ThemePref = (typeof THEME_PREFS)[number]
+export type ThemeName = 'souqos' | 'souqos-dark'
 
-const KEY = 'booths.theme'
+const KEY = 'souqos.theme'
 
-export function getTheme(): ThemeName {
+export function getThemePref(): ThemePref {
   let saved: string | null = null
   try {
     saved = localStorage.getItem(KEY)
   } catch {
     // unavailable in sandboxed previews
   }
-  return (THEMES as readonly string[]).includes(saved ?? '') ? (saved as ThemeName) : THEMES[0]
+  return (THEME_PREFS as readonly string[]).includes(saved ?? '') ? (saved as ThemePref) : 'light'
 }
 
-export function applyTheme(theme: ThemeName = getTheme()) {
-  document.documentElement.dataset.theme = theme
+function systemDark() {
+  return typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-color-scheme: dark)').matches
+}
+
+export function resolveTheme(pref: ThemePref): ThemeName {
+  return pref === 'dark' || (pref === 'system' && systemDark()) ? 'souqos-dark' : 'souqos'
+}
+
+let unwatch: (() => void) | null = null
+
+export function applyTheme(pref: ThemePref = getThemePref()) {
+  const set = () => {
+    const name = resolveTheme(pref)
+    document.documentElement.dataset.theme = name
+    // The browser bar follows the page canvas of whichever theme is active.
+    const canvas = getComputedStyle(document.documentElement).getPropertyValue('--ds-canvas').trim()
+    if (canvas) document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', canvas))
+  }
+  set()
+  unwatch?.()
+  unwatch = null
+  if (pref === 'system' && window.matchMedia) {
+    const mq = window.matchMedia('(prefers-color-scheme: dark)')
+    mq.addEventListener?.('change', set)
+    unwatch = () => mq.removeEventListener?.('change', set)
+  }
   try {
-    localStorage.setItem(KEY, theme)
+    localStorage.setItem(KEY, pref)
   } catch {
     // storage may be unavailable (private mode, sandboxed preview); the theme still applies for this visit
   }
