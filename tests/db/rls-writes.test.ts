@@ -96,11 +96,11 @@ describe('applications', () => {
     ).toMatch(RLS)
   })
 
-  it('managers waitlist or decline, but never award outside award_booth()', async () => {
-    expect(await queryAs(actors.yousif, `update applications set status = 'waitlisted' where id = $1 returning id`, [DEMO_APP])).toHaveLength(1)
-    expect(await failsAs(actors.yousif, `update applications set status = 'awarded' where id = $1`, [DEMO_APP])).toMatch(RLS)
-    expect(await queryAs(actors.noora, `update applications set status = 'declined' where id = $1 returning id`, [DEMO_APP])).toHaveLength(0)
-    expect(await queryAs(actors.hamad, `update applications set status = 'declined' where id = $1 returning id`, [DEMO_APP])).toHaveLength(0)
+  it('nobody changes a request\'s status directly: decisions go through decide_application() and award_booth()', async () => {
+    for (const actor of [actors.yousif, actors.fatima, actors.noora, actors.hamad]) {
+      expect(await queryAs(actor, `update applications set status = 'waitlisted' where id = $1 returning id`, [DEMO_APP])).toHaveLength(0)
+    }
+    expect(await queryAs(actors.yousif, `update application_choices set state = 'awarded' where application_id = $1 returning id`, [DEMO_APP])).toHaveLength(0)
   })
 })
 

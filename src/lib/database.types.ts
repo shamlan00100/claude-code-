@@ -1137,6 +1137,14 @@ export type Database = {
         Args: { p_event: string }
         Returns: number
       }
+      award_booth: {
+        Args: { p_application: string; p_booth: string }
+        Returns: Json
+      }
+      award_uncontested: {
+        Args: { p_event: string }
+        Returns: Json
+      }
       booth_demand: {
         Args: { p_event: string }
         Returns: { booth_id: string | null; requests: number }[]
@@ -1152,6 +1160,10 @@ export type Database = {
       create_event: {
         Args: { p_org: string; p_basics: Json; p_copy_from?: string }
         Returns: string
+      }
+      decide_application: {
+        Args: { p_application: string; p_decision: string; p_reason?: string }
+        Returns: Json
       }
       derive_booth_attributes: {
         Args: { p_plan: string }
