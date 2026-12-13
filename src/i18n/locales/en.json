@@ -671,7 +671,8 @@
       },
       "customDoc": "Other document",
       "addDoc": "Add",
-      "removeDoc": "Remove {{name}}"
+      "removeDoc": "Remove {{name}}",
+      "fixFirst": "Some questions are incomplete. Finish or remove them first."
     },
     "payments": {
       "deposit": "Deposit",
@@ -747,7 +748,8 @@
       "create": "Create draft",
       "creating": "Creating",
       "noOrg": "Your account isn't an owner or manager of an organizer yet.",
-      "pastOption": "{{name}} · {{count}} booths"
+      "pastOption": "{{name}} · {{count}} booths",
+      "required": "Fill this in."
     }
   },
   "publicEvent": {

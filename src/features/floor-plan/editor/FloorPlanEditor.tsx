@@ -1,6 +1,6 @@
 import { useCallback, useDeferredValue, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import {
   ArrowLeft, BoxSelect, Columns2, Footprints, Grid3x3, Hand, ImageUp, Lock, MousePointer2, Redo2, Rows3, Ruler, Save, Sparkles, Square, Trash2, Undo2,
 } from 'lucide-react'
@@ -36,6 +36,8 @@ type Status = { kind: 'idle' } | { kind: 'saving' } | { kind: 'saved' } | { kind
 export function FloorPlanEditor({ plan: initialPlan }: { plan: PlanData }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
+  const [params] = useSearchParams()
+  const backTo = params.get('from') === 'setup' ? `/org/events/${initialPlan.event.id}/setup/plan` : `/org/events/${initialPlan.event.id}/plan`
   const source = usePlanSource()
   const [plan, setPlan] = useState(initialPlan)
   const locked = plan.floor.numbersLocked
@@ -223,7 +225,7 @@ export function FloorPlanEditor({ plan: initialPlan }: { plan: PlanData }) {
 
   const bg = layout.background
   const leave = () => {
-    if (!editor.dirty || window.confirm(t('editor.leaveConfirm'))) navigate(`/org/events/${plan.event.id}/plan`)
+    if (!editor.dirty || window.confirm(t('editor.leaveConfirm'))) navigate(backTo)
   }
 
   return (
@@ -446,7 +448,7 @@ export function FloorPlanEditor({ plan: initialPlan }: { plan: PlanData }) {
       {briefOpen && <BriefDialog initial={plan.floor.brief} hasContent={layout.booths.length > 0} onClose={() => setBriefOpen(false)} onGenerate={onBrief} />}
       {publishOpen && <PublishDialog count={layout.booths.length} onCancel={() => setPublishOpen(false)} onConfirm={() => void publish()} />}
       {calibration && <CalibrateDialog onCancel={() => setCalibration(null)} onApply={applyCalibration} />}
-      <Link to={`/org/events/${plan.event.id}/plan`} className="sr-only">{t('editor.backToPlan')}</Link>
+      <Link to={backTo} className="sr-only">{t('editor.backToPlan')}</Link>
     </div>
   )
 }

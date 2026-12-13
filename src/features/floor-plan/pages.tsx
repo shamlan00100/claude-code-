@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, ChevronRight, Info, PencilRuler } from 'lucide-react'
+import { ArrowLeft, ChevronRight, Info, PencilRuler, Plus, Settings2 } from 'lucide-react'
 import { buttonVariants } from '@/components/ui/button'
 import { formatDate } from '@/lib/dates'
 import { Card } from '@/components/ui/card'
@@ -45,6 +45,7 @@ function EventCard({ e, to }: { e: EventSummary; to: string }) {
                 <span className="tabular-nums">{t('plan.boothsOpen', { open: e.openCount, count: e.boothCount })}</span>
               </Chip>
               {e.approximate && <Chip tone="accent">{t('plan.approximate')}</Chip>}
+              {e.status === 'draft' && <Chip>{t('setup.status.draft')}</Chip>}
             </div>
           </div>
           <ChevronRight aria-hidden className="size-5 shrink-0 text-fg-muted rtl:rotate-180" />
@@ -60,9 +61,17 @@ function EventList({ viewer }: { viewer: Viewer }) {
   const ns = viewer === 'vendor' ? 'vendor' : 'org'
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <PageHeader title={t(`${ns}.events.title`)} />
-        <p className="mt-3 text-sm text-fg-muted">{t(`${ns}.events.subtitle`)}</p>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <PageHeader title={t(`${ns}.events.title`)} />
+          <p className="mt-3 text-sm text-fg-muted">{t(`${ns}.events.subtitle`)}</p>
+        </div>
+        {viewer === 'org' && (
+          <Link to="/org/events/new" className={buttonVariants()}>
+            <Plus aria-hidden />
+            {t('org.events.create')}
+          </Link>
+        )}
       </div>
       {events.status === 'loading' && <Loading />}
       {events.status === 'error' && <ErrorNote />}
@@ -70,7 +79,7 @@ function EventList({ viewer }: { viewer: Viewer }) {
         (events.data.length ? (
           <ul className="flex flex-col gap-3">
             {events.data.map((e) => (
-              <EventCard key={e.id} e={e} to={viewer === 'vendor' ? `/v/events/${e.orgSlug}/${e.slug}` : `/org/events/${e.id}/plan`} />
+              <EventCard key={e.id} e={e} to={viewer === 'vendor' ? `/v/events/${e.orgSlug}/${e.slug}` : e.status === 'draft' ? `/org/events/${e.id}/setup` : `/org/events/${e.id}/plan`} />
             ))}
           </ul>
         ) : (
@@ -108,10 +117,16 @@ function PlanPage({ planKey, viewer, back }: { planKey: PlanKey; viewer: Viewer;
             </p>
           </div>
           {viewer === 'org' && (
-            <Link to={`/org/events/${p.event.id}/plan/edit`} className={buttonVariants({ variant: p.booths.length ? 'secondary' : 'primary' })}>
-              <PencilRuler aria-hidden />
-              {p.booths.length ? t('editor.editLayout') : t('editor.drawLayout')}
-            </Link>
+            <div className="flex flex-wrap gap-2">
+              <Link to={`/org/events/${p.event.id}/setup`} className={buttonVariants({ variant: 'secondary' })}>
+                <Settings2 aria-hidden />
+                {t('org.events.setupLink')}
+              </Link>
+              <Link to={`/org/events/${p.event.id}/plan/edit`} className={buttonVariants({ variant: p.booths.length ? 'secondary' : 'primary' })}>
+                <PencilRuler aria-hidden />
+                {p.booths.length ? t('editor.editLayout') : t('editor.drawLayout')}
+              </Link>
+            </div>
           )}
         </div>
         {p.floor.approximate && (

@@ -123,10 +123,20 @@ Each milestone ends with a working, demoable app. Don't start the next until the
   - **Hosted Supabase:** project `booths` (ref `sviwugqjxdontbjkqzfo`, ap-south-1). All 5 migrations applied; sample data loaded through the Supabase connector (this container cannot reach supabase.co directly) and checked against the local database (same counts and invoice totals). Security advisor: the only warnings are `booth_demand` / `booth_occupants` being callable by anon, which is intended (counts and categories only, guarded by event visibility) and an info note that `private.invoice_sequences` has no policies (intended: no direct access). The app reads the URL and publishable key from `.env` (not committed; see `.env.example`). Unit tests and the static preview ignore it and use the demo data.
   - Still to do in the Supabase dashboard (owner): email OTP template using `{{ .Token }}`, and an SMS provider for phone codes.
 
-### M4 — Event setup wizard
+### M4 — Event setup wizard ✅
 - 7 steps: basics, floor plan, booth types + tiers + add-ons, categories + caps + clash rule, application form + documents, payments (deposit %, windows, VAT, refund policy), review + publish.
 - Booking mode: curated / instant / invite-only. Copy from a past event.
 - **Done when:** a published event has a public link and locked booth numbers.
+- **Status (2026-12-13):** done. 64 app tests and 384 database tests pass; screenshots in `docs/screens/m4/`. A copied or new event publishes to `/e/<org>/<event>` with its booth numbers locked (tested in the database and through the UI).
+- **Decisions:**
+  - `create_event(org, basics, copy_from)` makes the draft and its own floor plan in one transaction. Copying brings the layout, tiers, booth types, add-ons, categories, rules, form and refund terms; dates and deadlines are blank and every booth starts open. The venue is found by name (case-insensitive) or created. A taken link gets `-2`, `-3`…
+  - `save_event_setup(event, setup, expected_version)` saves all steps at once with an optimistic version (`events.updated_at`), like the floor plan. It refuses to remove a tier or booth type that booths use, or an add-on a vendor asked for, and to change the link after publishing.
+  - Booths without a tier can take their suggested tier in one click (`apply_suggested_tiers`): busy corners get the dearest tier, other corners the middle, the rest the cheapest (same rule as M3's `derive_booth_attributes`).
+  - `event_publish_problems` is the single list of what blocks publishing (no booths, no tiers, unpriced booths, past start, no deadline unless instant, deadline after start, award before deadline, balance after start, no refund terms). The wizard mirrors it in `src/features/event-setup/logic.ts` to mark steps that need work.
+  - `publish_event` sets the event to `open`, locks booth numbers and, for invite-only events, creates an invite token. Invite-only events stay hidden from the public; reading them with the token is part of M6.
+  - The application form is a JSON list of questions (short text, paragraph, yes/no, pick one) on `events.form`; required documents are `events.required_documents` (CR, food licence, municipality permit, insurance or custom).
+  - Deadlines are entered in Bahrain time (UTC+3, no daylight saving) and stored in UTC.
+  - The public event page (`/e/:org/:event`) shows the event and its floor plan without signing in; "Apply" leads to vendor sign-in and back.
 
 ### M5 — Vendor onboarding
 - Profile: business name, category, description, Instagram, photos, CR.
@@ -177,6 +187,7 @@ Each milestone ends with a working, demoable app. Don't start the next until the
 ### M11 — Run the event
 - Messages on every status change (email, then WhatsApp templates); broadcast by section or category.
 - Vendor pack, load-in slots, QR booth pass, staff check-in screen.
+- **Staff passes (added 2026-12-13):** the organizer issues named passes for an event: their own staff (door, info desk, security, cleaning) and each vendor's booth staff, with a per-vendor limit the organizer sets. Each pass has a QR code, a role, valid days and an optional time window; vendors add their staff names from the booth page; passes can be revoked. The check-in screen scans booth and staff passes alike and logs entries. Data: an `event_passes` table (event, holder name, role, vendor or null, valid from/to, revoked_at, token) with RLS: vendors manage their own staff passes, org members manage all, door staff can only look a pass up by token.
 - Visitor map (read-only plan with vendor names).
 - Reports: occupancy, revenue, category mix, payments due.
 

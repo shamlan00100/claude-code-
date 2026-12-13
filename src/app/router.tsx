@@ -8,11 +8,15 @@ import { OrgShell } from '@/features/org/OrgShell'
 import { VendorShell } from '@/features/vendor/VendorShell'
 import { OrgAwardDeskPage, OrgFloorPlansPage, OrgInvoicesPage, OrgSettingsPage } from '@/features/org/pages'
 import { VendorInvoicesPage, VendorProfilePage, VendorRequestsPage } from '@/features/vendor/pages'
+import { NewEventPage } from '@/features/event-setup/NewEventPage'
+import { PublicEventPage } from '@/features/event-setup/PublicEventPage'
+import { SetupWizardPage } from '@/features/event-setup/SetupWizard'
 import { OrgEventPlanPage, OrgEventsPage, OrgPlanEditorPage, VendorEventPlanPage, VendorEventsPage } from '@/features/floor-plan/pages'
 
 export const routes: RouteObject[] = [
   { path: '/', element: <LandingPage /> },
   { path: '/design', element: <DesignPage /> },
+  { path: '/e/:org/:event', element: <PublicEventPage /> },
   { path: '/org/sign-in', element: <SignInPage area="org" /> },
   { path: '/v/sign-in', element: <SignInPage area="v" /> },
   {
@@ -24,6 +28,8 @@ export const routes: RouteObject[] = [
     ),
     children: [
       { index: true, element: <OrgEventsPage /> },
+      { path: 'events/new', element: <NewEventPage /> },
+      { path: 'events/:id/setup/:step?', element: <SetupWizardPage /> },
       { path: 'events/:id/plan', element: <OrgEventPlanPage /> },
       { path: 'events/:id/plan/edit', element: <OrgPlanEditorPage /> },
       { path: 'floor-plans', element: <OrgFloorPlansPage /> },

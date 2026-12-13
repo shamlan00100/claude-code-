@@ -13,6 +13,7 @@ const basics = (over: Record<string, unknown> = {}) => ({
   expectedVisitorsPerDay: 2500, bookingMode: 'curated', ...over,
 })
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- rows from pg are untyped
 type Q = (text: string, params?: unknown[]) => Promise<{ rows: Record<string, any>[] }>
 const one = async (q: Q, text: string, params?: unknown[]) => (await q(text, params)).rows[0]!
 
