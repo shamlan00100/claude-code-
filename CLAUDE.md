@@ -19,7 +19,7 @@ Vite + React + TypeScript + Tailwind v4 + shadcn/ui · Supabase (standalone repo
 - Every render and download shows the reference-only disclaimer from PLAN.md §5.
 
 ## Design rules
-- Use the tokens in PLAN.md §2 via Tailwind theme. No raw hex in components.
+- Components use semantic tokens only (`bg-surface`, `text-fg-muted`, `border-line`, `bg-primary`…). Colours, fonts and radii live in one theme file (`src/styles/themes/`); see `docs/design-system.md`. No raw hex or palette names in components (lint enforces it). The PLAN.md §2 palette is the current theme, `lamah`.
 - Headings in Cormorant Garamond, UI in Inter, numbers `tabular-nums`.
 - Mobile-first: every vendor screen must work at 390px. Touch targets ≥ 44px.
 - Arabic-ready: logical CSS properties only (`ms-`, `me-`, `ps-`, `pe-`, `start`, `end`); all strings through i18n.
@@ -36,10 +36,12 @@ Vite + React + TypeScript + Tailwind v4 + shadcn/ui · Supabase (standalone repo
 ## Conventions
 - Feature folders: `src/features/<area>/` (floor-plan, booking, award-desk, invoices, booth-designer, onboarding).
 - Data access through typed hooks per feature; generated Supabase types.
+- Schema changes are new files in `supabase/migrations/`; every new table gets a rule in `tests/db/rls-matrix.test.ts` (the test fails otherwise). Seed changes go in `scripts/gen-seed.mjs`, never in `seed.sql` by hand.
 - Dates stored UTC, shown in Asia/Bahrain.
 - Seed data = the "Lamah Winter Market" sample from the prototype; keep it working as the demo.
 
 ## Before marking a milestone done
-- Typecheck and lint clean; tests pass (RLS tests included).
+- Typecheck and lint clean; `npm test` and `npm run test:db` pass (RLS tests included).
+- Rebuild and republish the preview (`npm run build:preview`, artifact "Lamah Booths — app preview").
 - Check the vendor screens at 390px and the organizer screens at 1440px.
 - Update PLAN.md: tick the milestone, note any decision made.

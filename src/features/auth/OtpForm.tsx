@@ -104,7 +104,7 @@ export function OtpForm({ channel, onSignedIn }: OtpFormProps) {
   const shown = dest.kind === 'phone' ? dest.phone : dest.email
   return (
     <form onSubmit={verify} noValidate className="flex flex-col gap-5">
-      <p className="text-sm text-ink-soft" aria-live="polite">
+      <p className="text-sm text-fg-muted" aria-live="polite">
         {t('auth.codeSentTo', { destination: shown })}
       </p>
       <Field id={`${uid}-code`} label={t('auth.codeLabel')} error={error}>

@@ -1,41 +1,13 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/inter';
-@import '@fontsource/cormorant-garamond/600.css';
-
-/* Design tokens — PLAN.md §2. The only place raw colour values live. */
-@theme {
-  --color-*: initial;
-  --color-ivory: #f7f3ec;
-  --color-stone: #e9e2d6;
-  --color-sand: #d8cdbb;
-  --color-ink: #17140f;
-  --color-ink-soft: #5c554b;
-  --color-champagne: #b8955a;
-  --color-oak: #9a7452;
-  --color-sage: #6f7f6a;
-  --color-clay: #b5543a;
-  --color-white: #ffffff;
-  --color-transparent: transparent;
-  --color-current: currentColor;
-
-  --font-display: 'Cormorant Garamond', ui-serif, Georgia, serif;
-  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
-
-  --radius-card: 14px;
-  --radius-control: 10px;
-  --radius-chip: 999px;
-
-  --shadow-raised: 0 1px 2px rgb(23 20 15 / 0.04), 0 8px 24px -12px rgb(23 20 15 / 0.12);
-
-  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
-  --default-transition-duration: 220ms;
-  --default-transition-timing-function: var(--ease-out-soft);
-}
+@import './tokens.css';
+/* Themes: the first one is the default (:root). Add or replace files here. */
+@import './themes/lamah.css';
+@import './themes/neutral.css';
 
 @layer base {
   html {
-    background-color: var(--color-ivory);
-    color: var(--color-ink);
+    background-color: var(--color-canvas);
+    color: var(--color-fg);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -webkit-tap-highlight-color: transparent;
@@ -47,11 +19,11 @@
   h2,
   h3 {
     font-family: var(--font-display);
-    font-weight: 600;
+    font-weight: var(--ds-font-display-weight);
     letter-spacing: -0.01em;
   }
   :focus-visible {
-    outline: 2px solid var(--color-champagne);
+    outline: 2px solid var(--color-accent);
     outline-offset: 2px;
   }
   @media (prefers-reduced-motion: reduce) {

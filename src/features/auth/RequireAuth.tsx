@@ -10,7 +10,7 @@ export function RequireAuth({ area, children }: { area: Area; children: ReactNod
   const { t } = useTranslation()
   if (loading) {
     return (
-      <div role="status" className="grid min-h-dvh place-items-center text-sm text-ink-soft">
+      <div role="status" className="grid min-h-dvh place-items-center text-sm text-fg-muted">
         {t('common.loading')}
       </div>
     )

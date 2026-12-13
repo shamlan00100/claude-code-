@@ -21,7 +21,7 @@ export function VendorShell() {
   return (
     <div className="flex min-h-dvh flex-col">
       <SkipLink />
-      <header className="sticky top-0 z-20 border-b border-sand bg-ivory/95 backdrop-blur-sm">
+      <header className="sticky top-0 z-20 border-b border-line bg-canvas/95 pt-[env(safe-area-inset-top)] backdrop-blur-sm">
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-2 px-4 py-1">
           <Wordmark to="/v" />
           <div className="flex items-center gap-1">
@@ -37,7 +37,7 @@ export function VendorShell() {
       </main>
       <nav
         aria-label={t('roles.vendor')}
-        className="fixed inset-x-0 bottom-0 z-20 border-t border-sand bg-ivory/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm"
+        className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-canvas/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm"
       >
         <ul className="mx-auto grid max-w-3xl grid-cols-4">
           {NAV.map(({ to, key, icon: Icon, ...rest }) => (
@@ -48,13 +48,13 @@ export function VendorShell() {
                 className={({ isActive }) =>
                   cn(
                     'flex min-h-14 flex-col items-center justify-center gap-1 text-xs transition-colors',
-                    isActive ? 'font-medium text-ink' : 'text-ink-soft hover:text-ink',
+                    isActive ? 'font-medium text-fg' : 'text-fg-muted hover:text-fg',
                   )
                 }
               >
                 {({ isActive }) => (
                   <>
-                    <Icon className={cn('size-5', isActive && 'text-oak')} aria-hidden />
+                    <Icon className={cn('size-5', isActive && 'text-accent-2')} aria-hidden />
                     {t(`vendor.nav.${key}`)}
                   </>
                 )}

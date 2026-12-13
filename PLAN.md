@@ -65,12 +65,29 @@ Each milestone ends with a working, demoable app. Don't start the next until the
 - **Status (2026-12-13):** done. Both shells render at 390px and 1440px. The sign-in flows pass tests against a stand-in auth adapter, and `npm run dev` without a backend uses a dev stand-in (code 123456). Still open: a real sign-in against a Supabase project, which needs a project and an SMS provider.
 - **Decisions:** Tailwind v4 with the tokens in `@theme` (the only place hex values live). shadcn components written by hand and restyled. Fonts self-hosted via Fontsource. Organizers sign in with an email code by default (no passwords). Roles come from `org_members` / `vendors` rows (M1); the area switch shows only to users with both. ESLint blocks physical left/right utilities and raw hex in components. Bare 8-digit phone numbers are treated as Bahrain (+973).
 
-### M1 — Data model, RLS, seed data
+### M1 — Data model, RLS, seed data ✅
 - Tables from the build spec: organizations, org_members, venues, landmarks, events, event_floor_plans, sections, booth_types, tiers, booths, addons, event_categories, vendors, vendor_documents, applications, application_choices, awards, invoices, invoice_lines, payments, notifications, audit_log, booth_designs, booth_renders.
 - Money stored as **integer fils** (1 BHD = 1000 fils). Timestamps in UTC, displayed in Asia/Bahrain.
 - RLS on every table (vendors see only their own rows; org members only their org).
 - Seed: the "Lamah Winter Market" sample (48 booths, 22 taken, vendors, invoices) from the prototype.
 - **Done when:** RLS tests pass for organizer A, organizer B and vendor; seed loads.
+- **Status (2026-12-13):** done. 3 migrations, seed of the prototype's Lamah Winter Market, 325 database tests passing on local Postgres 16 (`npm run test:db`). Not yet run against a hosted Supabase project.
+- **Decisions:**
+  - One `floor_plans` table replaces `event_floor_plans`: `event_id` null = the venue's saved layout, set = the event's own copy.
+  - Added tables: `application_addons`, `render_allowances`, `private.invoice_sequences` (gapless numbers, row-locked). Check-ins wait for M11.
+  - Org-scoped tables carry `organization_id`; a trigger checks it matches the parent row.
+  - Vendor profiles belong to the vendor; organizers read a profile only after that vendor applies to one of their events. This works whichever way the vendor-pool decision goes.
+  - Published events (not invite-only) and their floor plans are readable by anyone, signed in or not. Invite-only events are readable by vendors who applied.
+  - Roles: owner, manager (setup, awards), finance (applications, invoices), door staff (layout and awards, no money).
+  - Awards, invoices, payments, renders, notifications and the audit log have no client write policies; they are written by security-definer functions from M7 on. One live award per booth is a unique index.
+  - Invoices: only status/paid_at may change (forward only); never deleted; totals must equal their lines at commit; credit notes carry negative totals and point at the invoice they correct. Numbers look like `LAM-00001`, per organization, no yearly reset.
+  - VAT is per line, in basis points, rounded half away from zero to the fils.
+  - Booth numbers: after `numbers_locked`, a booth keeps its number and label; new booths take the section's next free number; a booth with requests or an award can't be deleted; plans can't be unlocked.
+  - Render cost is stored in USD micros (integer).
+  - RLS tests run against a local Postgres with a small stand-in for Supabase's `auth` schema (`supabase/tests/auth-shim.sql`), because Supabase's Docker images can't be pulled here.
+  - Design tokens are semantic roles with swappable theme files (`docs/design-system.md`); `/design` is a living style guide with a theme switcher.
+  - A static preview (`npm run build:preview`) is published as a private Claude artifact; it uses the in-memory sign-in (code 123456).
+- **Carried into M2:** generate Supabase TypeScript types from the schema (the Supabase CLI generator needs Docker images that are blocked here; write a small generator from the Postgres catalog, or run it once a hosted project exists).
 
 ### M2 — Floor plan viewer (read-only)
 - SVG plan from `booths` + `landmarks`: walls, entrance, stage, food court; booth front edge; status colours; filters; zoom; flow and footfall layers.
@@ -180,7 +197,7 @@ Short version for buttons and downloads: *"Concept image for reference only. Not
 - [ ] Product name / brand separate from The Lamah?
 - [ ] Arabic at launch or in phase 2
 - [ ] Paid render pack prices
-- [ ] Who owns the vendor pool (per organizer vs shared network)
+- [ ] Who owns the vendor pool (per organizer vs shared network). M1's access rules work for either.
 - [ ] SMS / WhatsApp provider for phone sign-in codes
 - [ ] Vendor names on the map before the event: shown to other vendors, or only after
 - [ ] Default booking mode, and the standard refund and cancellation terms

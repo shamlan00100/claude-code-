@@ -10,7 +10,7 @@ interface SegmentedProps<T extends string> {
 /** Two-to-four way toggle rendered as a radiogroup. */
 export function Segmented<T extends string>({ label, value, options, onChange }: SegmentedProps<T>) {
   return (
-    <div role="radiogroup" aria-label={label} className="grid auto-cols-fr grid-flow-col gap-1 rounded-control border border-sand bg-stone/50 p-1">
+    <div role="radiogroup" aria-label={label} className="grid auto-cols-fr grid-flow-col gap-1 rounded-control border border-line bg-muted/50 p-1">
       {options.map((o) => (
         <button
           key={o.value}
@@ -20,7 +20,7 @@ export function Segmented<T extends string>({ label, value, options, onChange }:
           onClick={() => onChange(o.value)}
           className={cn(
             'min-h-10 rounded-[8px] text-sm font-medium transition-colors',
-            value === o.value ? 'bg-white text-ink shadow-raised' : 'text-ink-soft hover:text-ink',
+            value === o.value ? 'bg-surface text-fg shadow-raised' : 'text-fg-muted hover:text-fg',
           )}
         >
           {o.label}

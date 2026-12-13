@@ -12,13 +12,13 @@ export function LandingPage() {
   ]
   return (
     <main id="main" className="mx-auto flex min-h-dvh w-full max-w-5xl flex-col justify-center px-5 py-12">
-      <p className="font-display text-2xl font-semibold text-ink">{t('brand.name')}</p>
-      <h1 className="mt-6 max-w-2xl text-4xl leading-[1.1] text-ink sm:text-6xl">{t('brand.tagline')}</h1>
+      <p className="font-display text-2xl font-semibold text-fg">{t('brand.name')}</p>
+      <h1 className="mt-6 max-w-2xl text-4xl leading-[1.1] text-fg sm:text-6xl">{t('brand.tagline')}</h1>
       <div className="mt-12 grid gap-4 sm:grid-cols-2">
         {doors.map((d) => (
-          <section key={d.to} className="flex flex-col gap-3 rounded-card border border-sand bg-white p-6 sm:p-8">
-            <h2 className="text-3xl text-ink">{d.title}</h2>
-            <p className="text-sm leading-relaxed text-ink-soft">{d.body}</p>
+          <section key={d.to} className="flex flex-col gap-3 rounded-card border border-line bg-surface p-6 sm:p-8">
+            <h2 className="text-3xl text-fg">{d.title}</h2>
+            <p className="text-sm leading-relaxed text-fg-muted">{d.body}</p>
             <Link to={d.to} className={cn(buttonVariants(), 'mt-4 w-full sm:w-fit')}>
               {d.cta}
               <ArrowRight aria-hidden className="rtl:rotate-180" />
@@ -26,6 +26,9 @@ export function LandingPage() {
           </section>
         ))}
       </div>
+      <Link to="/design" className="mt-8 inline-flex min-h-11 w-fit items-center rounded-control text-sm text-fg-muted underline decoration-line underline-offset-4 hover:text-fg">
+        {t('design.openGuide')}
+      </Link>
     </main>
   )
 }

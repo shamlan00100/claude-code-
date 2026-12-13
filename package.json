@@ -9,7 +9,11 @@
     "preview": "vite preview",
     "typecheck": "tsc -b --noEmit",
     "lint": "eslint .",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:db": "vitest run -c vitest.db.config.ts",
+    "db:reset": "scripts/db.sh reset",
+    "db:seed": "node scripts/gen-seed.mjs",
+    "build:preview": "tsc -b && vite build --mode preview --base ./ --outDir dist-preview"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.2",
@@ -35,6 +39,7 @@
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.15",
     "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
@@ -43,6 +48,7 @@
     "eslint-plugin-react-refresh": "^0.5.8",
     "globals": "^17.15.0",
     "jsdom": "^31.3.0",
+    "pg": "^8.23.1",
     "tailwindcss": "^4.3.5",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.75.0",

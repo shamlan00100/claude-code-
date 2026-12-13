@@ -84,5 +84,59 @@
   "disclaimer": {
     "short": "Concept image for reference only. Not a technical drawing.",
     "full": "For visual reference only. Booth previews and renders are concept images to help you picture your booth and share the idea with your contractor. They are not architectural or technical drawings, are not to scale, and are not a guarantee of how the finished booth will look. Final dimensions, materials, construction and compliance with venue and mall rules are the responsibility of the vendor and their contractor."
+  },
+  "design": {
+    "title": "Style guide",
+    "intro": "Every screen is built from these tokens and components. Switch the theme to see the whole app re-skin from one file.",
+    "themeLabel": "Theme",
+    "themes": {
+      "lamah": "Lamah (default)",
+      "neutral": "Neutral (sample)"
+    },
+    "colours": "Colour roles",
+    "roles": {
+      "canvas": "Page background",
+      "surface": "Cards and inputs",
+      "muted": "Quiet fills",
+      "line": "Borders",
+      "fg": "Text",
+      "fg-muted": "Secondary text",
+      "primary": "Primary action",
+      "on-primary": "Text on primary",
+      "accent": "Focus and selection",
+      "accent-2": "Secondary accent",
+      "success": "Paid, confirmed",
+      "danger": "Overdue, clashes"
+    },
+    "type": "Type",
+    "displaySample": "Lamah Winter Market",
+    "bodySample": "Hall B, Saar Pavilion · 15–17 Jan 2027. Applications close 20 Dec 2026.",
+    "numbersSample": "Numbers use tabular figures",
+    "components": "Components",
+    "buttons": "Buttons",
+    "primary": "Send request",
+    "secondary": "Save draft",
+    "ghost": "Cancel",
+    "link": "View invoice",
+    "fieldLabel": "Business name",
+    "fieldHint": "As it appears on your CR.",
+    "fieldError": "Enter your business name.",
+    "segmentLabel": "Booking mode",
+    "segment": {
+      "curated": "Curated",
+      "instant": "Instant",
+      "invite": "Invite only"
+    },
+    "statusChips": "Status",
+    "status": {
+      "open": "Open",
+      "paid": "Paid",
+      "overdue": "Overdue",
+      "held": "Held"
+    },
+    "money": "Money",
+    "emptyTitle": "No requests yet",
+    "emptyBody": "Pick up to three booths on the floor plan to send your first request.",
+    "openGuide": "Style guide"
   }
 }

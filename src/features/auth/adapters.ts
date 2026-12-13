@@ -56,10 +56,38 @@ function supabaseAdapter(client: NonNullable<typeof supabase>): AuthAdapter {
 export const DEV_OTP = '123456'
 const DEV_KEY = 'lamah.dev-session'
 
+/** localStorage when available; an in-memory fallback in sandboxed previews. */
+const memory = new Map<string, string>()
+const store = {
+  get(key: string) {
+    try {
+      return localStorage.getItem(key)
+    } catch {
+      return memory.get(key) ?? null
+    }
+  },
+  set(key: string, value: string) {
+    try {
+      localStorage.setItem(key, value)
+    } catch {
+      memory.set(key, value)
+    }
+  },
+  remove(key: string) {
+    try {
+      localStorage.removeItem(key)
+    } catch {
+      memory.delete(key)
+    }
+  },
+}
+
+export const IS_PREVIEW = import.meta.env.VITE_PREVIEW === 'true'
+
 function devAdapter(): AuthAdapter {
   const listeners = new Set<(s: AppSession | null) => void>()
   const read = (): AppSession | null => {
-    const raw = localStorage.getItem(DEV_KEY)
+    const raw = store.get(DEV_KEY)
     return raw ? (JSON.parse(raw) as AppSession) : null
   }
   const emit = () => listeners.forEach((l) => l(read()))
@@ -80,11 +108,11 @@ function devAdapter(): AuthAdapter {
         phone: dest.kind === 'phone' ? dest.phone : null,
         email: dest.kind === 'email' ? dest.email : null,
       }
-      localStorage.setItem(DEV_KEY, JSON.stringify(session))
+      store.set(DEV_KEY, JSON.stringify(session))
       emit()
     },
     async signOut() {
-      localStorage.removeItem(DEV_KEY)
+      store.remove(DEV_KEY)
       emit()
     },
     async getRoles() {
@@ -110,6 +138,7 @@ function noneAdapter(): AuthAdapter {
 }
 
 export function createAuthAdapter(): AuthAdapter {
+  if (IS_PREVIEW) return devAdapter()
   if (supabase) return supabaseAdapter(supabase)
   if (import.meta.env.DEV) return devAdapter()
   return noneAdapter()

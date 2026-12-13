@@ -1,0 +1,35 @@
+/*
+ * Semantic design tokens. Tailwind utilities are generated ONLY from these,
+ * so components can't reach for a raw palette colour. Values come from the
+ * active theme file (themes/*.css) through --ds-* variables.
+ */
+@theme inline {
+  --color-*: initial;
+  --color-canvas: var(--ds-canvas);
+  --color-surface: var(--ds-surface);
+  --color-muted: var(--ds-muted);
+  --color-line: var(--ds-line);
+  --color-fg: var(--ds-fg);
+  --color-fg-muted: var(--ds-fg-muted);
+  --color-primary: var(--ds-primary);
+  --color-on-primary: var(--ds-on-primary);
+  --color-accent: var(--ds-accent);
+  --color-accent-2: var(--ds-accent-2);
+  --color-success: var(--ds-success);
+  --color-danger: var(--ds-danger);
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --font-display: var(--ds-font-display);
+  --font-sans: var(--ds-font-sans);
+
+  --radius-card: var(--ds-radius-card);
+  --radius-control: var(--ds-radius-control);
+  --radius-chip: var(--ds-radius-chip);
+
+  --shadow-raised: var(--ds-shadow-raised);
+
+  --ease-out-soft: var(--ds-ease);
+  --default-transition-duration: var(--ds-duration);
+  --default-transition-timing-function: var(--ds-ease);
+}

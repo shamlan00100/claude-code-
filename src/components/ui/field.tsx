@@ -19,12 +19,12 @@ export function Field({ id, label, hint, error, children }: FieldProps) {
       <Label htmlFor={id}>{label}</Label>
       {children({ id, 'aria-describedby': describedBy, 'aria-invalid': error ? true : undefined })}
       {hint && !error && (
-        <p id={hintId} className="text-sm text-ink-soft">
+        <p id={hintId} className="text-sm text-fg-muted">
           {hint}
         </p>
       )}
       {error && (
-        <p id={errorId} role="alert" className="text-sm text-clay">
+        <p id={errorId} role="alert" className="text-sm text-danger">
           {error}
         </p>
       )}

@@ -1,5 +1,7 @@
-import { createBrowserRouter, Navigate, type RouteObject } from 'react-router-dom'
+import { createBrowserRouter, createMemoryRouter, Navigate, type RouteObject } from 'react-router-dom'
+import { IS_PREVIEW } from '@/features/auth/adapters'
 import { LandingPage } from './LandingPage'
+import { DesignPage } from './DesignPage'
 import { SignInPage } from '@/features/auth/SignInPage'
 import { RequireAuth } from '@/features/auth/RequireAuth'
 import { OrgShell } from '@/features/org/OrgShell'
@@ -9,6 +11,7 @@ import { VendorEventsPage, VendorInvoicesPage, VendorProfilePage, VendorRequests
 
 export const routes: RouteObject[] = [
   { path: '/', element: <LandingPage /> },
+  { path: '/design', element: <DesignPage /> },
   { path: '/org/sign-in', element: <SignInPage area="org" /> },
   { path: '/v/sign-in', element: <SignInPage area="v" /> },
   {
@@ -43,4 +46,5 @@ export const routes: RouteObject[] = [
   { path: '*', element: <Navigate to="/" replace /> },
 ]
 
-export const router = createBrowserRouter(routes)
+// The hosted preview runs in a sandboxed frame without real paths, so it routes in memory.
+export const router = IS_PREVIEW ? createMemoryRouter(routes) : createBrowserRouter(routes)

@@ -22,7 +22,7 @@ export function OrgShell() {
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[264px_1fr]">
       <SkipLink />
-      <aside className="border-b border-sand bg-ivory lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:border-b-0 lg:border-e">
+      <aside className="border-b border-line bg-canvas pt-[env(safe-area-inset-top)] lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:border-b-0 lg:border-e">
         <div className="flex items-center justify-between gap-3 px-5 py-3 lg:px-6 lg:py-6">
           <Wordmark to="/org" />
           <RoleSwitch current="org" className="lg:hidden" />
@@ -37,7 +37,7 @@ export function OrgShell() {
                   className={({ isActive }) =>
                     cn(
                       'flex min-h-11 items-center gap-3 whitespace-nowrap rounded-control px-3 text-sm transition-colors',
-                      isActive ? 'bg-stone font-medium text-ink' : 'text-ink-soft hover:bg-stone/50 hover:text-ink',
+                      isActive ? 'bg-muted font-medium text-fg' : 'text-fg-muted hover:bg-muted/50 hover:text-fg',
                     )
                   }
                 >
@@ -48,9 +48,9 @@ export function OrgShell() {
             ))}
           </ul>
         </nav>
-        <div className="hidden flex-col gap-3 border-t border-sand p-4 lg:flex">
+        <div className="hidden flex-col gap-3 border-t border-line p-4 lg:flex">
           <RoleSwitch current="org" className="w-fit" />
-          <p className="truncate text-xs text-ink-soft" dir="ltr">
+          <p className="truncate text-xs text-fg-muted" dir="ltr">
             {session?.email ?? session?.phone}
           </p>
           <Button variant="ghost" onClick={() => void signOut()} className="justify-start px-3">

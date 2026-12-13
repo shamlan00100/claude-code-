@@ -23,7 +23,7 @@ export function SignInPage({ area }: { area: Area }) {
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-5 py-8">
       <Link
         to="/"
-        className="-ms-2 inline-flex min-h-11 w-fit items-center gap-2 rounded-control px-2 text-sm text-ink-soft hover:text-ink"
+        className="-ms-2 inline-flex min-h-11 w-fit items-center gap-2 rounded-control px-2 text-sm text-fg-muted hover:text-fg"
       >
         <ArrowLeft className="size-4 rtl:rotate-180" aria-hidden />
         {t('brand.name')}
@@ -49,7 +49,7 @@ export function SignInPage({ area }: { area: Area }) {
         </CardContent>
       </Card>
       {adapter.name === 'dev' && (
-        <p className="mt-4 text-center text-xs text-ink-soft">
+        <p className="mt-4 text-center text-xs text-fg-muted">
           {t('auth.devMode', { code: DEV_OTP })}
         </p>
       )}

@@ -16,7 +16,7 @@ export function RoleSwitch({ current, className }: { current: Area; className?: 
       to={target.to}
       aria-label={`${t('roles.switchLabel')}: ${target.label}`}
       className={cn(
-        'inline-flex min-h-11 items-center gap-2 rounded-chip border border-sand bg-white px-4 text-sm text-ink transition-colors hover:bg-stone/60',
+        'inline-flex min-h-11 items-center gap-2 rounded-chip border border-line bg-surface px-4 text-sm text-fg transition-colors hover:bg-muted/60',
         className,
       )}
     >

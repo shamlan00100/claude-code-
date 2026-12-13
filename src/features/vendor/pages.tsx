@@ -13,13 +13,13 @@ export function VendorEventsPage() {
 }
 export function VendorRequestsPage() {
   const { t } = useTranslation()
-  return <Placeholder area="vendor" title={t('vendor.nav.requests')} milestone="M6" />
+  return <Placeholder area="vendor" title={t('vendor.nav.requests')} milemuted="M6" />
 }
 export function VendorInvoicesPage() {
   const { t } = useTranslation()
-  return <Placeholder area="vendor" title={t('vendor.nav.invoices')} milestone="M8" />
+  return <Placeholder area="vendor" title={t('vendor.nav.invoices')} milemuted="M8" />
 }
 export function VendorProfilePage() {
   const { t } = useTranslation()
-  return <Placeholder area="vendor" title={t('vendor.nav.profile')} milestone="M5" />
+  return <Placeholder area="vendor" title={t('vendor.nav.profile')} milemuted="M5" />
 }

@@ -25,17 +25,17 @@ export function OrgEventsPage() {
 
 export function OrgFloorPlansPage() {
   const { t } = useTranslation()
-  return <Placeholder area="org" title={t('org.nav.floorPlans')} milestone="M3" />
+  return <Placeholder area="org" title={t('org.nav.floorPlans')} milemuted="M3" />
 }
 export function OrgAwardDeskPage() {
   const { t } = useTranslation()
-  return <Placeholder area="org" title={t('org.nav.awardDesk')} milestone="M7" />
+  return <Placeholder area="org" title={t('org.nav.awardDesk')} milemuted="M7" />
 }
 export function OrgInvoicesPage() {
   const { t } = useTranslation()
-  return <Placeholder area="org" title={t('org.nav.invoices')} milestone="M8" />
+  return <Placeholder area="org" title={t('org.nav.invoices')} milemuted="M8" />
 }
 export function OrgSettingsPage() {
   const { t } = useTranslation()
-  return <Placeholder area="org" title={t('org.nav.settings')} milestone="M4" />
+  return <Placeholder area="org" title={t('org.nav.settings')} milemuted="M4" />
 }
