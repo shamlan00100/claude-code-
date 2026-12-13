@@ -219,7 +219,7 @@ function RecordPayment({ invoice, onDone }: { invoice: Invoice; onDone: (msg: st
         )}
       </Field>
       <Field id="rp-ref" label={t('invoices.pay.reference')} hint={t('invoices.pay.referenceHint')}>
-        {(aria) => <Input {...aria} value={reference} maxLength={120} onChange={(e) => setReference(e.target.value)} />}
+        {(aria) => <Input {...aria} value={reference} maxLength={80} onChange={(e) => setReference(e.target.value)} />}
       </Field>
       <Field id="rp-date" label={t('invoices.pay.date')} hint={t('invoices.pay.dateHint')}>
         {(aria) => <Input {...aria} type="date" value={paidOn} onChange={(e) => setPaidOn(e.target.value)} />}

@@ -156,7 +156,7 @@ export const demoInvoiceSource: InvoiceSource = {
     const due = inv.totalFils - paidFils(inv as Invoice)
     if (!Number.isSafeInteger(p.amountFils) || p.amountFils <= 0) throw new InvoiceError('bad_amount')
     if (p.amountFils > due) throw new InvoiceError('overpaid')
-    if (p.reference && p.reference.length > 120) throw new InvoiceError('bad_reference')
+    if (p.reference && p.reference.length > 80) throw new InvoiceError('bad_reference')
     if (p.paidAt && Date.parse(p.paidAt) > Date.now() + 60_000) throw new InvoiceError('future_date')
     return settle(id, {
       id: crypto.randomUUID(), method: p.method, gateway: 'manual', reference: p.reference, amountFils: p.amountFils,

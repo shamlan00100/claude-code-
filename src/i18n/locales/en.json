@@ -1422,7 +1422,7 @@
       "not_open": "This invoice is no longer open.",
       "bad_amount": "Enter an amount above zero, with up to 3 decimals.",
       "overpaid": "That is more than is due.",
-      "bad_reference": "Keep the reference under 120 characters.",
+      "bad_reference": "Keep the reference under 80 characters.",
       "future_date": "The date can't be in the future.",
       "payments_off": "This organizer doesn't take payments here yet.",
       "not_creditable": "Only open or paid invoices can be credited.",

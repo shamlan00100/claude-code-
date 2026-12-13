@@ -124,10 +124,10 @@ function SettingsForm({ settings, onSaved, title }: { settings: OrgSettings; onS
           )}
         </Field>
         <Field id="set-bankDetails" label={t('settings.fields.bankDetails')} hint={t('settings.hints.bankDetails')}>
-          {(aria) => <Textarea {...aria} rows={2} maxLength={500} readOnly={readOnly} value={form.bankDetails} onChange={(e) => set('bankDetails', e.target.value)} />}
+          {(aria) => <Textarea {...aria} rows={2} maxLength={300} readOnly={readOnly} value={form.bankDetails} onChange={(e) => set('bankDetails', e.target.value)} />}
         </Field>
         <Field id="set-footer" label={t('settings.fields.footer')} hint={t('settings.hints.footer')}>
-          {(aria) => <Textarea {...aria} rows={2} maxLength={500} readOnly={readOnly} value={form.footer} onChange={(e) => set('footer', e.target.value)} />}
+          {(aria) => <Textarea {...aria} rows={2} maxLength={300} readOnly={readOnly} value={form.footer} onChange={(e) => set('footer', e.target.value)} />}
         </Field>
         <p className="text-sm text-fg-muted">{t('settings.hints.snapshot')}</p>
       </Card>
