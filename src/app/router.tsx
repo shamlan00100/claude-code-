@@ -7,14 +7,15 @@ import { RequireAuth } from '@/features/auth/RequireAuth'
 import { OrgShell } from '@/features/org/OrgShell'
 import { VendorShell } from '@/features/vendor/VendorShell'
 import { OrgAwardDeskPage, OrgFloorPlansPage, OrgInvoicesPage, OrgSettingsPage } from '@/features/org/pages'
-import { VendorInvoicesPage, VendorRequestsPage } from '@/features/vendor/pages'
+import { VendorInvoicesPage } from '@/features/vendor/pages'
 import { RequireVendorProfile, VendorProfileProvider } from '@/features/onboarding/hooks'
 import { OnboardingPage } from '@/features/onboarding/OnboardingPage'
 import { VendorProfilePage } from '@/features/onboarding/ProfilePage'
 import { NewEventPage } from '@/features/event-setup/NewEventPage'
 import { PublicEventPage } from '@/features/event-setup/PublicEventPage'
 import { SetupWizardPage } from '@/features/event-setup/SetupWizard'
-import { OrgEventPlanPage, OrgEventsPage, OrgPlanEditorPage, VendorEventPlanPage, VendorEventsPage } from '@/features/floor-plan/pages'
+import { OrgEventPlanPage, OrgEventsPage, OrgPlanEditorPage, VendorEventsPage } from '@/features/floor-plan/pages'
+import { InvitePage, MyRequestsPage, RequestPage, VendorEventPlanPage } from '@/features/booking/pages'
 
 export const routes: RouteObject[] = [
   { path: '/', element: <LandingPage /> },
@@ -61,7 +62,9 @@ export const routes: RouteObject[] = [
         children: [
           { index: true, element: <VendorEventsPage /> },
           { path: 'events/:org/:event', element: <VendorEventPlanPage /> },
-          { path: 'requests', element: <VendorRequestsPage /> },
+          { path: 'events/:org/:event/request', element: <RequestPage /> },
+          { path: 'invite/:token', element: <InvitePage /> },
+          { path: 'requests', element: <MyRequestsPage /> },
           { path: 'invoices', element: <VendorInvoicesPage /> },
           { path: 'profile', element: <VendorProfilePage /> },
         ],

@@ -133,7 +133,7 @@ Each milestone ends with a working, demoable app. Don't start the next until the
   - `save_event_setup(event, setup, expected_version)` saves all steps at once with an optimistic version (`events.updated_at`), like the floor plan. It refuses to remove a tier or booth type that booths use, or an add-on a vendor asked for, and to change the link after publishing.
   - Booths without a tier can take their suggested tier in one click (`apply_suggested_tiers`): busy corners get the dearest tier, other corners the middle, the rest the cheapest (same rule as M3's `derive_booth_attributes`).
   - `event_publish_problems` is the single list of what blocks publishing (no booths, no tiers, unpriced booths, past start, no deadline unless instant, deadline after start, award before deadline, balance after start, no refund terms). The wizard mirrors it in `src/features/event-setup/logic.ts` to mark steps that need work.
-  - `publish_event` sets the event to `open`, locks booth numbers and, for invite-only events, creates an invite token. Invite-only events stay hidden from the public; reading them with the token is part of M6.
+  - `publish_event` sets the event to `open`, locks booth numbers and, for invite-only events, creates an invite token. Invite-only events stay hidden from the public; the token link opens them (M6).
   - The application form is a JSON list of questions (short text, paragraph, yes/no, pick one) on `events.form`; required documents are `events.required_documents` (CR, food licence, municipality permit, insurance or custom).
   - Deadlines are entered in Bahrain time (UTC+3, no daylight saving) and stored in UTC.
   - The public event page (`/e/:org/:event`) shows the event and its floor plan without signing in; "Apply" leads to vendor sign-in and back.
@@ -155,11 +155,21 @@ Each milestone ends with a working, demoable app. Don't start the next until the
   - Document status: valid, expires within 30 days, expired, or no expiry (Bahrain dates).
   - Link previews in WhatsApp still show the generic app title; per-event previews need server-rendered meta tags (later, with hosting).
 
-### M6 — Vendor booking
+### M6 — Vendor booking ✅
 - Event page → floor plan → booth panel → rank up to 3 → add-ons → form questions → submit.
 - My requests: status tracker, edit until the deadline.
 - Instant mode: hold booth 10 min during checkout.
 - **Done when:** the full request flow works on a 390px-wide phone.
+- **Status (2026-12-13):** done. 93 app tests and 415 database tests pass; screenshots in `docs/screens/m6/`. The full path (event link → sign-up → tap booth → add two booths → rank → add-on → questions → documents → send → My requests → withdraw prompt) runs at 390px with no overflow, no console errors and no tap target under 44px. An event created and published in the preview can be requested (unit-tested).
+- **Decisions:**
+  - Vendors no longer write requests, choices or add-ons directly. Every change goes through `submit_application` / `withdraw_application`, which check deadline, max choices, booth state and holds, `block` clash rules, add-on stock, required answers and required documents (valid on the first day of the event). Refusals carry a code (`detail`) the app translates.
+  - A request is sent whole (choices replaced, ranked). The app sends the version it last saw; a change made on another device in the meantime is refused, not overwritten.
+  - A withdrawn request can be sent again before the deadline.
+  - Instant events: `hold_booth` holds one booth per vendor for 10 minutes (holding another releases the first); an expired hold reads as open everywhere. In M6 an instant request is sent with the booth held; checkout and payment come with M8.
+  - Invite-only events: the link carries a token; `accept_invite` creates a draft request, which makes the event visible to that vendor only.
+  - The request being put together is kept in the browser until sent, so a vendor can leave and come back.
+  - The estimate shows the first choice plus add-ons, VAT per line, and the deposit. Nothing is charged at request time.
+  - Sample data: the Winter Market deadline moved to 4 Jan 2027 so the demo stays bookable for a while.
 
 ### M7 — Award desk (organizer)
 - Contested booths first; vendor cards with history, on-time rate, rating, flags.

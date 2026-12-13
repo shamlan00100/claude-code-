@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Footprints, Minus, Plus, Route, Scan } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -46,7 +46,17 @@ const toggle = (on: boolean) =>
   )
 
 /** Read-only floor plan: filters, layers, zoom, and the booth detail panel. */
-export function FloorPlanView({ plan, viewer, myCategory }: { plan: PlanData; viewer: Viewer; myCategory: string | null }) {
+interface FloorPlanViewProps {
+  plan: PlanData
+  viewer: Viewer
+  myCategory: string | null
+  /** Vendor booking: what to offer for the selected booth (replaces the read-only note). */
+  renderAction?: (booth: BoothView) => ReactNode
+  /** Vendor booking: booth id → choice rank, shown on the map. */
+  ranks?: Record<string, number>
+}
+
+export function FloorPlanView({ plan, viewer, myCategory, renderAction, ranks }: FloorPlanViewProps) {
   const { t } = useTranslation()
   const booths = useMemo(() => boothViews(plan), [plan])
   const [filter, setFilter] = useState<FilterKey>('all')
@@ -81,7 +91,7 @@ export function FloorPlanView({ plan, viewer, myCategory }: { plan: PlanData; vi
   const panel = selected && (
     <BoothPanel
       plan={plan} booth={selected} all={booths} viewer={viewer} myCategory={myCategory}
-      onClose={() => setSelectedId(null)} onSelect={setSelectedId}
+      onClose={() => setSelectedId(null)} onSelect={setSelectedId} action={renderAction?.(selected)}
     />
   )
 
@@ -140,7 +150,7 @@ export function FloorPlanView({ plan, viewer, myCategory }: { plan: PlanData; vi
         <div ref={scrollRef} className="max-h-[72dvh] overflow-auto overscroll-contain bg-canvas/60">
           <PlanCanvas
             plan={plan} booths={booths} scale={scale} selectedId={selectedId} isMatch={isMatch}
-            showFlow={showFlow} showFootfall={showFootfall} onSelect={setSelectedId}
+            showFlow={showFlow} showFootfall={showFootfall} onSelect={setSelectedId} ranks={ranks}
           />
         </div>
 

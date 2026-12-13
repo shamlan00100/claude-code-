@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, ChevronRight, Info, PencilRuler, Plus, Settings2 } from 'lucide-react'
@@ -11,11 +12,11 @@ import { useEvents, useMyCategory, usePlan } from './data/hooks'
 import type { PlanKey } from './data/source'
 import { FloorPlanView } from './FloorPlanView'
 import { FloorPlanEditor } from './editor/FloorPlanEditor'
-import type { EventSummary, Viewer } from './types'
+import type { EventSummary, PlanData, Viewer } from './types'
 
 const dateRange = (a: string, b: string) => `${formatDate(a, 'en-GB', { year: undefined })} – ${formatDate(b)}`
 
-function Loading() {
+export function Loading() {
   const { t } = useTranslation()
   return (
     <p role="status" className="py-16 text-center text-sm text-fg-muted">
@@ -24,7 +25,7 @@ function Loading() {
   )
 }
 
-function ErrorNote() {
+export function ErrorNote() {
   const { t } = useTranslation()
   return <EmptyState title={t('plan.loadFailed')} body="" />
 }
@@ -101,6 +102,20 @@ function PlanPage({ planKey, viewer, back }: { planKey: PlanKey; viewer: Viewer;
   if (!plan.data) return <EmptyState title={t('plan.notFound')} body="" action={<Link to={back} className="text-sm font-medium text-fg underline">{t('plan.back')}</Link>} />
   const p = plan.data
   return (
+    <PlanFrame plan={p} viewer={viewer} back={back}>
+      {p.booths.length || viewer === 'vendor' ? (
+        <FloorPlanView plan={p} viewer={viewer} myCategory={myCategory} />
+      ) : (
+        <EmptyState title={t('editor.noLayoutTitle')} body={t('editor.noLayoutBody')} />
+      )}
+    </PlanFrame>
+  )
+}
+
+/** Event heading, organizer links and the approximate-plan note, around a plan view. */
+export function PlanFrame({ plan: p, viewer, back, notice, children }: { plan: PlanData; viewer: Viewer; back: string; notice?: ReactNode; children: ReactNode }) {
+  const { t } = useTranslation()
+  return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-3">
         <Link to={back} className="inline-flex min-h-11 w-fit items-center gap-2 text-sm font-medium text-fg-muted hover:text-fg">
@@ -138,19 +153,11 @@ function PlanPage({ planKey, viewer, back }: { planKey: PlanKey; viewer: Viewer;
             </span>
           </p>
         )}
+        {notice}
       </div>
-      {p.booths.length || viewer === 'vendor' ? (
-        <FloorPlanView plan={p} viewer={viewer} myCategory={myCategory} />
-      ) : (
-        <EmptyState title={t('editor.noLayoutTitle')} body={t('editor.noLayoutBody')} />
-      )}
+      {children}
     </div>
   )
-}
-
-export function VendorEventPlanPage() {
-  const { org = '', event = '' } = useParams()
-  return <PlanPage planKey={{ by: 'slug', orgSlug: org, slug: event }} viewer="vendor" back="/v" />
 }
 
 export function OrgPlanEditorPage() {

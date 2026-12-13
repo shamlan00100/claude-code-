@@ -210,7 +210,7 @@
     "intro": {
       "title": "Choose where you stand",
       "flow": "Turn on Flow and Footfall to see how visitors move from the entrance to the stage and food.",
-      "pick": "Select a booth to see its price, neighbours, distances and expected passers-by.",
+      "pick": "Select a booth to see its price, neighbours, distances and expected passers-by, then add it to your request.",
       "award": "The organizer reviews requests and awards one booth. Your deposit invoice follows."
     },
     "panel": {
@@ -759,7 +759,10 @@
     "notFoundBody": "The link may be wrong, or the organizer hasn't published the event yet.",
     "by": "By {{org}}",
     "deadline": "Applications close {{date}}",
-    "poweredBy": "Booking by {{brand}}"
+    "poweredBy": "Booking by {{brand}}",
+    "inviteTitle": "This event is by invitation",
+    "inviteBody": "Sign in with your phone to open it. The organizer sent you this link so you can request a booth.",
+    "inviteOpen": "Open the invitation"
   },
   "categories": {
     "Food": "Food",
@@ -921,5 +924,156 @@
     "logoHint": "The original file is kept; the cut-out goes on your fascia.",
     "photosHint": "Up to 6 photos of your products or a past booth.",
     "documentsHint": "Keep expiry dates up to date; organizers are reminded when one runs out."
+  },
+  "booking": {
+    "choiceN": "Your choice {{n}}",
+    "add": "Add to my request",
+    "addAs": "Add as choice {{n}}",
+    "addHint": "You can choose up to {{max}} booths and rank them. The organizer awards one.",
+    "isChoice": "Choice {{n}} of up to {{max}}",
+    "remove": "Remove from my request",
+    "full": "You have chosen {{max}} booths. Remove one to add this booth.",
+    "review_one": "Review my request (1 booth)",
+    "review_other": "Review my request ({{count}} booths)",
+    "unpriced": "No price yet. The organizer hasn't priced this booth.",
+    "closes": "Requests close {{date}}",
+    "closedOn": "Requests closed on {{date}}.",
+    "notOpen": "This event isn't taking requests right now.",
+    "decided": "Your request for this event has been decided, so it can't be changed here.",
+    "seeRequests": "See my requests",
+    "youRequested": "Your request: {{labels}}",
+    "sent": "Request sent. The organizer will review it and you'll hear back here and by message.",
+    "instant": {
+      "book": "Book this booth",
+      "continue": "Continue booking",
+      "hint": "We hold the booth for you for 10 minutes while you finish."
+    },
+    "hold": {
+      "left": "Held for you for",
+      "expired": "Your hold ran out. Go back to the map and book the booth again.",
+      "none": "This booth isn't held for you. Go back to the map and book it to hold it for 10 minutes."
+    },
+    "bar": {
+      "chosen_one": "1 of {{max}} booths chosen",
+      "chosen_other": "{{count}} of {{max}} booths chosen",
+      "review": "Review request"
+    },
+    "status": {
+      "draft": "Not sent",
+      "submitted": "Under review",
+      "awarded": "Awarded",
+      "waitlisted": "Waitlisted",
+      "declined": "Not this time",
+      "withdrawn": "Withdrawn"
+    },
+    "tracker": {
+      "label": "Request progress",
+      "sent": "Sent",
+      "review": "Review",
+      "decision": "Decision",
+      "payment": "Deposit",
+      "state": {
+        "done": "done",
+        "current": "in progress",
+        "upcoming": "not yet",
+        "stopped": "stopped"
+      }
+    },
+    "form": {
+      "backToPlan": "Back to the floor plan",
+      "title": "Your booth request",
+      "editTitle": "Change your request",
+      "booths": "Your booths",
+      "yourBooth": "Your booth",
+      "ofMax_one": "1 of {{max}}",
+      "ofMax_other": "{{count}} of {{max}}",
+      "rankHint": "Put the booth you want most first. Use the arrows to change the order.",
+      "noBooths": "No booths chosen yet. Pick them on the floor plan.",
+      "moveUp": "Move {{label}} up",
+      "moveDown": "Move {{label}} down",
+      "removeBooth": "Remove {{label}}",
+      "addMore": "Add another booth",
+      "pickOnMap": "Choose booths on the map",
+      "addons": "Add-ons",
+      "addonsHint": "Optional extras, charged with your booth.",
+      "soldOut": "sold out",
+      "left_one": "1 left",
+      "left_other": "{{count}} left",
+      "less": "One fewer {{name}}",
+      "more": "One more {{name}}",
+      "questions": "About your stand",
+      "optional": "(optional)",
+      "required": "Answer this question.",
+      "invalid": "This answer isn't valid. Check it and try again.",
+      "choose": "Choose…",
+      "yes": "Yes",
+      "no": "No",
+      "documents": "Documents",
+      "documentsHint": "The organizer needs: {{list}}, valid on {{date}}.",
+      "documentsReady": "Your documents are ready.",
+      "documentsMissing": "Still needed: {{list}}. Add them below.",
+      "summary": "Summary",
+      "estimateHint": "If you get {{label}}, your first choice:",
+      "booth": "Booth {{label}}",
+      "deposit": "Deposit due when awarded ({{pct}}%)",
+      "noEstimate": "Choose a booth to see the price.",
+      "nextCurated": "Nothing is charged now. The organizer reviews requests and awards one booth; your deposit invoice follows.",
+      "nextInstant": "Nothing is charged yet. Payment opens once booking is confirmed.",
+      "refund": "Refund and cancellation terms",
+      "send": "Send request",
+      "update": "Save changes",
+      "book": "Book this booth",
+      "sending": "Sending"
+    },
+    "list": {
+      "emptyTitle": "No requests yet",
+      "emptyBody": "Open an event, choose up to three booths on its floor plan and send your request.",
+      "browse": "Browse events",
+      "sentOn": "sent {{date}}",
+      "editUntil": "You can change or withdraw this request until {{date}}.",
+      "edit": "Change request",
+      "resend": "Send again",
+      "viewPlan": "View floor plan",
+      "withdraw": "Withdraw",
+      "withdrawConfirm": "Withdraw your request for {{event}}?",
+      "withdrawHint": "The organizer won't consider it. You can send it again before the deadline.",
+      "withdrawYes": "Withdraw request",
+      "keep": "Keep it",
+      "explain": {
+        "draft": "Not sent yet.",
+        "submitted": "The organizer is reviewing requests. You'll hear back here and by message.",
+        "awarded": "You've been awarded a booth. Your deposit invoice follows.",
+        "waitlisted": "You're on the waitlist. If a booth frees up, the organizer may award it to you.",
+        "declined": "The organizer couldn't offer you a booth at this event.",
+        "withdrawn": "You withdrew this request."
+      }
+    },
+    "invite": {
+      "failed": "This invite link doesn't work"
+    },
+    "errors": {
+      "no_profile": "Create your vendor profile first.",
+      "not_open": "This event isn't taking requests right now.",
+      "deadline_passed": "The deadline for requests has passed.",
+      "decided": "This request has already been decided.",
+      "stale": "This request was changed on another device. Reload the page and try again.",
+      "no_choices": "Choose at least one booth.",
+      "too_many": "You've chosen more booths than this event allows. Remove one.",
+      "duplicate": "Each booth can be chosen once.",
+      "booth_taken": "One of your booths is no longer available. Remove it and choose another.",
+      "booth_held": "Someone else is booking that booth right now. Try again in a few minutes, or choose another.",
+      "booth_unpriced": "One of your booths has no price yet. Choose another.",
+      "instant_one": "Choose one booth for this event.",
+      "hold_expired": "Your hold ran out. Go back to the map and book the booth again.",
+      "not_instant": "This event doesn't hold booths.",
+      "clash_blocked": "That booth is next to a vendor in your category, which this event doesn't allow. Choose another.",
+      "addon_invalid": "One of the add-ons isn't offered any more. Remove it and try again.",
+      "addon_sold_out": "One of your add-ons has sold out. Lower the quantity or remove it.",
+      "answers_missing": "Answer the questions marked below.",
+      "documents_missing": "Add the documents the organizer needs.",
+      "not_found": "We couldn't find that request.",
+      "invite_invalid": "This invite link isn't valid any more. Ask the organizer for a new one.",
+      "unknown": "Something went wrong. Check your connection and try again."
+    }
   }
 }

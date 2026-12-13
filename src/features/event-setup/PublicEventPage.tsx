@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { buttonVariants } from '@/components/ui/button'
 import { EmptyState } from '@/components/layout/EmptyState'
 import { Wordmark } from '@/components/layout/Wordmark'
@@ -12,7 +12,10 @@ export function PublicEventPage() {
   const { t } = useTranslation()
   const { org = '', event = '' } = useParams()
   const plan = usePlan({ by: 'slug', orgSlug: org, slug: event }, 'vendor')
-  const apply = `/v/events/${org}/${event}`
+  const [params] = useSearchParams()
+  const invite = params.get('invite')
+  // Invite-only events are hidden until the vendor opens the invite while signed in.
+  const apply = invite ? `/v/invite/${encodeURIComponent(invite)}` : `/v/events/${org}/${event}`
   return (
     <div className="min-h-dvh">
       <header className="border-b border-line">
@@ -26,7 +29,15 @@ export function PublicEventPage() {
       <main id="main" className="mx-auto flex max-w-5xl flex-col gap-6 px-5 py-8">
         {plan.status === 'loading' && <p role="status" className="py-16 text-center text-sm text-fg-muted">{t('common.loading')}…</p>}
         {(plan.status === 'error' || (plan.status === 'ready' && !plan.data)) && (
-          <EmptyState title={t('publicEvent.notFound')} body={t('publicEvent.notFoundBody')} />
+          invite ? (
+            <EmptyState
+              title={t('publicEvent.inviteTitle')}
+              body={t('publicEvent.inviteBody')}
+              action={<Link to={apply} className={buttonVariants()}>{t('publicEvent.inviteOpen')}</Link>}
+            />
+          ) : (
+            <EmptyState title={t('publicEvent.notFound')} body={t('publicEvent.notFoundBody')} />
+          )
         )}
         {plan.status === 'ready' && plan.data && (
           <>

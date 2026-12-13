@@ -100,7 +100,7 @@ insert('public.events', [
     description: 'Three nights of local food, coffee, fashion and crafts at Saar Pavilion.',
     starts_on: '2027-01-15', ends_on: '2027-01-17', daily_hours: { open: '16:00', close: '23:00' },
     expected_visitors_per_day: 4000, status: 'open', booking_mode: 'curated',
-    application_deadline: '2026-12-20T20:59:59Z', award_date: '2026-12-21T06:00:00Z',
+    application_deadline: '2027-01-04T20:59:59Z', award_date: '2027-01-05T06:00:00Z',
     deposit_pct: 30, deposit_window_hours: 48, balance_due_at: '2027-01-08T20:59:59Z',
     vat_enabled: true, vat_rate_bp: 1000, refund_policy: 'Deposits are refundable until 1 Jan 2027. Balances are non-refundable.',
     max_choices: 3, max_booths_per_vendor: 1, show_vendor_names: true, published_at: '2026-12-01T06:00:00Z',

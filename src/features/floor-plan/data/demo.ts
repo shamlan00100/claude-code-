@@ -3,6 +3,7 @@ import type { EventSummary, PlanBooth, PlanData } from '../types'
 import { forViewer, type PlanSource } from './source'
 import type { EventSetup } from '@/features/event-setup/types'
 import snapshot from './demo-plans.json'
+import { demoVendorSource } from '@/features/onboarding/demo-source'
 
 export interface DemoEvent {
   organizationId: string
@@ -105,7 +106,8 @@ export const demoSource: PlanSource = {
     return forViewer(hit.plan, viewer)
   },
   async myCategory() {
-    return 'Coffee' // the demo vendor, Qahwa House
+    // The vendor's own profile in this browser; the sample vendor (Qahwa House) before sign-up.
+    return (await demoVendorSource.myProfile())?.category ?? 'Coffee'
   },
   async savePlan(plan, layout) {
     const hit = find(plan.event.id)

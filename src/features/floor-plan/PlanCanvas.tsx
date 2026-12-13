@@ -17,6 +17,8 @@ interface PlanCanvasProps {
   showFlow: boolean
   showFootfall: boolean
   onSelect: (id: string) => void
+  /** Booth id → the vendor's choice rank. */
+  ranks?: Record<string, number>
 }
 
 const PAD = 1.5 // metres around the hall
@@ -55,7 +57,7 @@ const shortPrice = (fils: number) => String(Math.round(fils / 1000))
 
 /** The hall drawn in metres. Booths are real buttons for keyboard and screen-reader users. */
 export const PlanCanvas = memo(function PlanCanvas({
-  plan, booths, scale, selectedId, isMatch, showFlow, showFootfall, onSelect,
+  plan, booths, scale, selectedId, isMatch, showFlow, showFootfall, onSelect, ranks,
 }: PlanCanvasProps) {
   const { t } = useTranslation()
   const { width: W, depth: D } = plan.floor
@@ -96,7 +98,8 @@ export const PlanCanvas = memo(function PlanCanvas({
             ? t('plan.stateTakenBy', { name: b.occupant.businessName })
             : t('plan.stateTaken')
           : t('plan.stateOpen', { price: b.priceFils !== null ? formatFils(b.priceFils) : '' })
-    return t('plan.boothAria', { label: b.label, state })
+    const label = t('plan.boothAria', { label: b.label, state })
+    return ranks?.[b.id] !== undefined ? `${label}. ${t('booking.choiceN', { n: ranks[b.id] })}` : label
   }
 
   return (
@@ -239,6 +242,14 @@ export const PlanCanvas = memo(function PlanCanvas({
               >
                 {b.taken ? short : b.priceFils !== null ? shortPrice(b.priceFils) : ''}
               </text>
+            )}
+            {ranks?.[b.id] !== undefined && (
+              <g aria-hidden>
+                <circle cx={b.x + 0.7} cy={b.y + 0.7} r={0.62} strokeWidth={0.1} className="fill-accent stroke-surface" />
+                <text x={b.x + 0.7} y={b.y + 0.98} textAnchor="middle" fontSize={0.8} className="fill-fg font-semibold tabular-nums">
+                  {ranks[b.id]}
+                </text>
+              </g>
             )}
           </g>
         )

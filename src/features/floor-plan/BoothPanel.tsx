@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AlertTriangle, X } from 'lucide-react'
 import { formatFils } from '@/lib/money'
@@ -14,6 +15,8 @@ interface BoothPanelProps {
   myCategory: string | null
   onClose: () => void
   onSelect: (id: string) => void
+  /** Vendor booking actions for this booth. */
+  action?: ReactNode
 }
 
 const DISTANCE_ORDER = ['entrance', 'stage', 'food_court', 'info_desk', 'lounge']
@@ -30,7 +33,7 @@ function Bars({ level }: { level: 'low' | 'medium' | 'high' }) {
 }
 
 /** Everything a vendor wants to know about one booth before requesting it. */
-export function BoothPanel({ plan, booth: b, all, viewer, myCategory, onClose, onSelect }: BoothPanelProps) {
+export function BoothPanel({ plan, booth: b, all, viewer, myCategory, onClose, onSelect, action }: BoothPanelProps) {
   const { t } = useTranslation()
   const type = plan.boothTypes.find((x) => x.id === b.boothTypeId)
   const neighbours = neighboursOf(b, all, myCategory)
@@ -100,6 +103,8 @@ export function BoothPanel({ plan, booth: b, all, viewer, myCategory, onClose, o
             </dl>
           )
         )}
+
+        {action}
 
         <div className="grid grid-cols-2 gap-3">
           <div className="rounded-control border border-line p-3">
@@ -180,7 +185,7 @@ export function BoothPanel({ plan, booth: b, all, viewer, myCategory, onClose, o
           )}
         </div>
 
-        {viewer === 'vendor' && <p className="text-xs leading-relaxed text-fg-muted">{t('plan.panel.readOnly')}</p>}
+        {!action && viewer === 'vendor' && <p className="text-xs leading-relaxed text-fg-muted">{t('plan.panel.readOnly')}</p>}
       </div>
     </div>
   )
