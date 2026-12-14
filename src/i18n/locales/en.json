@@ -1533,8 +1533,8 @@
       "blank": "Empty booth"
     },
     "presetHints": {
-      "coffee": "L counter, back shelf",
-      "food": "Service counter, prep counter",
+      "coffee": "L counter, back bar, pendants",
+      "food": "Service counter, back bar, menu",
       "fashion": "Two rails, mannequins",
       "jewellery": "Glass cases, island",
       "beauty": "Shelves, island",
@@ -1552,6 +1552,7 @@
     "floor": "Floor",
     "accent": "Accent",
     "finishes": {
+      "shell-white": "Standard white panels",
       "white-plaster": "White plaster",
       "fluted-plaster": "Fluted plaster",
       "linen": "Linen",
@@ -1559,6 +1560,7 @@
       "walnut": "Walnut",
       "travertine": "Travertine",
       "matte-black": "Matte black",
+      "carpet": "Grey carpet",
       "concrete": "Concrete",
       "brass": "Brass",
       "brand": "Your brand colour"
@@ -1571,7 +1573,7 @@
     "noLogo": "No logo yet, so your business name is shown.",
     "addLogo": "Add your logo",
     "addTitle": "Add a piece",
-    "addHint": "Pieces snap to a 25 cm grid and stay inside the booth.",
+    "addHint": "Pieces snap to a 25 cm grid and stay inside the booth. Shelves, boards and lights hang above the floor pieces.",
     "inBooth_one": "In your booth ({{count}} piece)",
     "inBooth_other": "In your booth ({{count}} pieces)",
     "empty": "Nothing in the booth yet.",
@@ -1584,8 +1586,12 @@
       "mannequin": "Mannequin",
       "display-case": "Display case",
       "table": "Table",
-      "stool": "Stool",
-      "plant": "Plant"
+      "stool": "Bar stool",
+      "plant": "Plant",
+      "back-counter": "Back counter with fridge",
+      "wall-shelf": "Wall shelf",
+      "menu-board": "Menu board",
+      "pendants": "Pendant lights"
     },
     "specTitle": "Booth {{label}} for your contractor",
     "specHint": "Sizes in metres, width × depth × height.",

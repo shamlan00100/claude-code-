@@ -91,10 +91,10 @@ describe('booth designer', () => {
   it('selecting a piece offers rotate and remove', async () => {
     const { source } = memoryDesigns()
     renderAt(A3, source)
-    await userEvent.click(await screen.findByRole('button', { name: 'piece shelving' }, { timeout: 4000 }))
+    await userEvent.click(await screen.findByRole('button', { name: 'piece menu-board' }, { timeout: 4000 }))
     const bar = screen.getAllByRole('button', { name: 'Remove' })[0]!
     await userEvent.click(bar)
-    expect(screen.queryByRole('button', { name: 'piece shelving' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'piece menu-board' })).not.toBeInTheDocument()
   })
 
   it('a save from another device is not overwritten', async () => {

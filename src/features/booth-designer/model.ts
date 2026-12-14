@@ -7,15 +7,19 @@ import { z } from 'zod'
 
 export const GRID = 0.25
 export const WALL_HEIGHT = 2.5
-export const FASCIA_HEIGHT = 0.45
+/** The fascia band sits on top of the 2.5 m walls, as on a standard shell-scheme stand. */
+export const FASCIA_HEIGHT = 0.3
 export const MAX_MODULES = 40
 
 export const PRESETS = ['coffee', 'food', 'fashion', 'jewellery', 'beauty', 'kids', 'crafts', 'blank'] as const
-export const WALL_FINISHES = ['white-plaster', 'fluted-plaster', 'linen', 'oak', 'walnut', 'travertine', 'matte-black'] as const
-export const FLOORS = ['oak', 'travertine', 'concrete', 'walnut', 'linen'] as const
+export const WALL_FINISHES = ['shell-white', 'white-plaster', 'fluted-plaster', 'linen', 'oak', 'walnut', 'travertine', 'matte-black'] as const
+export const FLOORS = ['carpet', 'oak', 'travertine', 'concrete', 'walnut', 'linen'] as const
 export const ACCENTS = ['brass', 'matte-black', 'oak', 'walnut', 'brand'] as const
 export const MOODS = ['warm-gallery', 'bright-retail', 'evening'] as const
-export const MODULE_KINDS = ['counter', 'counter-l', 'island', 'shelving', 'rack', 'mannequin', 'display-case', 'table', 'stool', 'plant'] as const
+export const MODULE_KINDS = [
+  'counter', 'counter-l', 'island', 'back-counter', 'shelving', 'wall-shelf', 'menu-board', 'rack', 'mannequin', 'display-case',
+  'table', 'stool', 'pendants', 'plant',
+] as const
 
 export type Preset = (typeof PRESETS)[number]
 export type WallFinish = (typeof WALL_FINISHES)[number]
@@ -35,8 +39,23 @@ export const MODULE_SIZE: Record<ModuleKind, { w: number; d: number; h: number }
   mannequin: { w: 0.5, d: 0.5, h: 1.8 },
   'display-case': { w: 1.0, d: 0.5, h: 1.0 },
   table: { w: 1.25, d: 0.75, h: 0.75 },
-  stool: { w: 0.5, d: 0.5, h: 0.75 },
+  stool: { w: 0.5, d: 0.5, h: 1.0 },
   plant: { w: 0.5, d: 0.5, h: 1.4 },
+  'back-counter': { w: 1.5, d: 0.6, h: 0.9 },
+  'wall-shelf': { w: 1.5, d: 0.25, h: 0.05 },
+  'menu-board': { w: 1.0, d: 0.06, h: 0.7 },
+  pendants: { w: 1.0, d: 0.3, h: 0.6 },
+}
+
+/** Height of the underside above the floor: wall and ceiling pieces hang above floor pieces. */
+export const MODULE_ELEVATION: Partial<Record<ModuleKind, number>> = {
+  'wall-shelf': 1.35,
+  'menu-board': 1.55,
+  pendants: 1.8,
+}
+const span = (k: ModuleKind): [number, number] => {
+  const y = MODULE_ELEVATION[k] ?? 0
+  return [y, y + MODULE_SIZE[k].h]
 }
 
 const moduleSchema = z.object({
@@ -107,6 +126,8 @@ const rect = (m: DesignModule) => {
 export function overlaps(a: DesignModule, b: DesignModule) {
   const p = rect(a), q = rect(b)
   const e = 1e-6
+  const [a0, a1] = span(a.kind), [b0, b1] = span(b.kind)
+  if (a0 >= b1 - e || b0 >= a1 - e) return false
   return p.x0 < q.x1 - e && q.x0 < p.x1 - e && p.z0 < q.z1 - e && q.z0 < p.z1 - e
 }
 
@@ -171,8 +192,11 @@ export function presetFor(category: string | null | undefined): Preset {
 type Spot = [ModuleKind, number, number, Rot?]
 /** Where each preset puts things, as fractions of the booth: x from −0.5 (left) to 0.5, z from −0.5 (back) to 0.5 (front). */
 const LAYOUTS: Record<Preset, Spot[]> = {
-  coffee: [['counter-l', 0.25, 0.25], ['shelving', 0, -0.5], ['stool', -0.3, 0.45], ['plant', -0.5, -0.5]],
-  food: [['counter', 0, 0.5], ['counter', 0, -0.5, 180], ['display-case', -0.3, 0.1]],
+  coffee: [
+    ['counter-l', 0.5, 0.5], ['back-counter', -0.15, -0.5], ['wall-shelf', -0.15, -0.5], ['menu-board', -0.15, -0.5],
+    ['pendants', 0.25, 0.35], ['stool', -0.12, 0.08, 270], ['stool', -0.12, 0.28, 270],
+  ],
+  food: [['counter', 0, 0.5], ['back-counter', 0, -0.5], ['menu-board', 0, -0.5], ['pendants', 0, 0.5], ['display-case', -0.3, 0.1]],
   fashion: [['rack', -0.5, 0, 90], ['rack', 0.5, 0, 270], ['mannequin', 0.2, 0.45], ['mannequin', -0.2, 0.45], ['shelving', 0, -0.5]],
   jewellery: [['display-case', -0.25, 0.45], ['display-case', 0.25, 0.45], ['island', 0, -0.05], ['shelving', 0, -0.5]],
   beauty: [['shelving', -0.25, -0.5], ['shelving', 0.25, -0.5], ['island', 0, 0.2], ['plant', 0.5, 0.5]],
@@ -182,14 +206,14 @@ const LAYOUTS: Record<Preset, Spot[]> = {
 }
 
 const LOOKS: Record<Preset, Pick<DesignConfig, 'walls' | 'floor' | 'accent' | 'mood'>> = {
-  coffee: { walls: 'fluted-plaster', floor: 'travertine', accent: 'oak', mood: 'warm-gallery' },
-  food: { walls: 'white-plaster', floor: 'concrete', accent: 'matte-black', mood: 'bright-retail' },
+  coffee: { walls: 'oak', floor: 'carpet', accent: 'brass', mood: 'warm-gallery' },
+  food: { walls: 'shell-white', floor: 'carpet', accent: 'matte-black', mood: 'bright-retail' },
   fashion: { walls: 'linen', floor: 'oak', accent: 'brass', mood: 'warm-gallery' },
   jewellery: { walls: 'walnut', floor: 'travertine', accent: 'brass', mood: 'evening' },
   beauty: { walls: 'white-plaster', floor: 'travertine', accent: 'brass', mood: 'bright-retail' },
   kids: { walls: 'oak', floor: 'linen', accent: 'brand', mood: 'bright-retail' },
   crafts: { walls: 'linen', floor: 'oak', accent: 'walnut', mood: 'warm-gallery' },
-  blank: { walls: 'white-plaster', floor: 'concrete', accent: 'matte-black', mood: 'warm-gallery' },
+  blank: { walls: 'shell-white', floor: 'carpet', accent: 'matte-black', mood: 'bright-retail' },
 }
 
 /** A whole design from a preset, laid out for this booth. Small booths drop what doesn't fit. */
@@ -248,6 +272,46 @@ export function shellFromPlan(b: Rect & { front: Side }, others: Rect[], hall?: 
     depth: across ? b.depth : b.width,
     walls: { back: touches(t.back), left: touches(t.left), right: touches(t.right) },
   }
+}
+
+/** A booth around this one, in this booth's axes (metres; open side as a direction). */
+export interface NearbyBooth {
+  id: string
+  x: number
+  z: number
+  w: number
+  d: number
+  open: '+x' | '-x' | '+z' | '-z'
+}
+
+/**
+ * The booths near this one, turned into this booth's axes so the 3D view can draw the hall
+ * around it. Plan x runs east and y south; this booth's front faces +z.
+ */
+export function nearbyBooths(
+  b: Rect & { front: Side },
+  others: (Rect & { id: string; front: Side })[],
+  radius = 9,
+): NearbyBooth[] {
+  const cx = b.x + b.width / 2, cy = b.y + b.depth / 2
+  const turn = (px: number, py: number): [number, number] => {
+    switch (b.front) {
+      case 's': return [px, py]
+      case 'n': return [-px, -py]
+      case 'e': return [-py, px]
+      case 'w': return [py, -px]
+    }
+  }
+  const dir: Record<Side, [number, number]> = { n: [0, -1], s: [0, 1], e: [1, 0], w: [-1, 0] }
+  const swap = b.front === 'e' || b.front === 'w'
+  return others
+    .map((o) => {
+      const [x, z] = turn(o.x + o.width / 2 - cx, o.y + o.depth / 2 - cy)
+      const [ox, oz] = turn(...dir[o.front])
+      const open: NearbyBooth['open'] = ox > 0.5 ? '+x' : ox < -0.5 ? '-x' : oz > 0.5 ? '+z' : '-z'
+      return { id: o.id, x: round(x), z: round(z), w: swap ? o.depth : o.width, d: swap ? o.width : o.depth, open }
+    })
+    .filter((n) => Math.hypot(n.x, n.z) <= radius)
 }
 
 // ───────────────────────── Spec sheet ─────────────────────────

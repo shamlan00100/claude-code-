@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  addModule, clashes, designSchema, fitToShell, footprint, moveModule, parseConfig, place, presetConfig, presetFor,
+  addModule, clashes, nearbyBooths, designSchema, fitToShell, footprint, moveModule, parseConfig, place, presetConfig, presetFor,
   PRESETS, removeModule, rotateModule, shellFromPlan, specRows, type Shell,
 } from './model'
 
@@ -73,6 +73,21 @@ describe('editing', () => {
     expect(parseConfig({ schemaVersion: 2 })).toBeNull()
     expect(parseConfig({ ...base, modules: [{ id: 'x', kind: 'sofa', x: 0, z: 0, rot: 0 }] })).toBeNull()
     expect(parseConfig(base)).toEqual(base)
+  })
+})
+
+describe('booths around this one', () => {
+  it('turns neighbours into this booth\'s axes', () => {
+    const b = { x: 0, y: 0, width: 3, depth: 2, front: 'e' as const }
+    // East-facing: standing in the aisle (plan east) looking west, plan north is on the right (+x).
+    const n = nearbyBooths(b, [{ id: 'n', x: 0, y: -3, width: 3, depth: 3, front: 'n' }, { id: 'far', x: 40, y: 0, width: 3, depth: 3, front: 's' }])
+    expect(n).toEqual([{ id: 'n', x: 2.5, z: 0, w: 3, d: 3, open: '+x' }])
+  })
+
+  it('a wall shelf above a back counter is not an overlap; two counters are', () => {
+    const a = { id: 'a', kind: 'back-counter' as const, x: 0, z: 0, rot: 0 as const }
+    expect(clashes([a, { ...a, id: 'b', kind: 'wall-shelf' }]).size).toBe(0)
+    expect(clashes([a, { ...a, id: 'b', kind: 'counter' }]).size).toBe(2)
   })
 })
 

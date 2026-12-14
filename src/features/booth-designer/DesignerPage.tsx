@@ -19,7 +19,7 @@ import { useMyRequest } from '@/features/booking/hooks'
 import { planPath } from '@/features/booking/logic'
 import {
   ACCENTS, addModule, clashes, FASCIA_HEIGHT, FLOORS, MODULE_KINDS, MODULE_SIZE, MOODS, moveModule, presetConfig, presetFor,
-  PRESETS, removeModule, rotateModule, shellFromPlan, specRows, fitToShell, WALL_FINISHES, WALL_HEIGHT,
+  PRESETS, nearbyBooths, removeModule, rotateModule, shellFromPlan, specRows, fitToShell, WALL_FINISHES, WALL_HEIGHT,
   type Accent, type DesignConfig, type Floor, type ModuleKind, type Shell, type WallFinish,
 } from './model'
 import { useDesignSource, useSavedDesign } from './hooks'
@@ -64,6 +64,7 @@ function Designer({ plan, boothId, profile, saved: initialSaved, mine }: { plan:
     () => shellFromPlan(booth, plan.booths.filter((b) => b.id !== booth.id), { width: plan.floor.width, depth: plan.floor.depth }),
     [booth, plan],
   )
+  const nearby = useMemo(() => nearbyBooths(booth, plan.booths.filter((b) => b.id !== booth.id)), [booth, plan])
   const start = useMemo<DesignConfig>(() => {
     if (initialSaved) return fitToShell(initialSaved.config, shell)
     const cfg = presetConfig(presetFor(profile?.category), shell)
@@ -174,6 +175,7 @@ function Designer({ plan, boothId, profile, saved: initialSaved, mine }: { plan:
               <Suspense fallback={<p role="status" className="grid h-full place-items-center text-sm text-fg-muted">{t('designer.loading3d')}</p>}>
                 <Scene
                   shell={shell}
+                  nearby={nearby}
                   config={config}
                   selectedId={selected}
                   clashIds={clash}
